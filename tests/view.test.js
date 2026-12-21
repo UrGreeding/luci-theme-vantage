@@ -7167,6 +7167,29 @@ test('clients: live polls mutate keyed Wi-Fi, wired and group rows in place with
 	assert.equal(gn.textContent, '3 devices');
 }));
 
+test('Low-power chart allows jitter around ten-second samples without changing normal freshness', () => withFakeDom(() => {
+	const now = Date.now();
+	const nodes = [ 'chartRows', 'chartX', 'chartSub', 'chartOver', 'chartCursor', 'chartTip', 'chartLive' ];
+	const p = Object.assign(Object.create(dview), {
+		m: { uplink: null, uplinks: [], radios: [ { id: 'radio0', bandLabel: '5 GHz' }, { id: 'radio1', bandLabel: '6 GHz' } ] },
+		st: { radioRates: { radio0: { rx: 100, tx: 50 }, radio1: { rx: 100, tx: 50 } }, hist: { net: {
+			uplink: Array.from({ length: 29 }, (_, i) => [ now - (28 - i) * 10025, 100, 50 ]),
+			radio0: [ [ now - 5100, 100, 50 ] ],
+			radio1: [ [ now - 20100, 100, 50 ] ]
+		} } },
+		el: Object.fromEntries(nodes.map(k => [ k, new FNode('div') ])), ui: {}, chartStyle: 'overlay'
+	});
+	for (const power of [ 'normal', 'low' ]) {
+		global.document.documentElement.getAttribute = name => name === 'data-vt-power' ? power : null;
+		p.ui.hover = null;
+		p.paintChart();
+		p.chartShow({ t: now });
+		assert.equal(p.el.chartSub.textContent === 'last 5 min', power === 'low');
+		assert.equal(p.chartMeta.rows[1].dotD.hidden, power !== 'low');
+		assert.equal(p.el.chartRows.find('vt-mult-now')[4].textContent.includes('—'), power !== 'low');
+	}
+}));
+
 test('throughput chart: clearing a rate removes its live value and marker, preserving the history and other lines', () => withFakeDom(() => {
 	const now = Date.now(), wan = LINE('wan', 'eth1', 10), backup = LINE('wanb', 'eth2', 20);
 	const samples = () => [ [ now - 5000, 1000, 500 ], [ now, 2000, 1000 ] ];

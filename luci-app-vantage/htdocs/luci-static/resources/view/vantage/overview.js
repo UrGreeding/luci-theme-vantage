@@ -25,11 +25,11 @@
    station alias (uci vantage, own ACL). All DOM is built with E() and
    text nodes; no string is ever parsed as markup. */
 
-var POLL_S = 5;
-/* uplink traffic and CPU are sampled every FAST_S on their own: two
+var POLL_S = kit.POLL_S;
+/* By default uplink traffic and CPU are sampled every FAST_S on their own: two
    small reads (/proc/stat, the uplink device's counters), where the full
    poll makes eight */
-var FAST_S = 2;
+var FAST_S = kit.FAST_S;
 /* Client rates every 2 s (#178; the Vantage theme's Appearance,
    data-vt-rates; 5 s unless picked): a lane of its own rates this
    router's Wi-Fi clients and the hosts alone on a port the kernel counts
@@ -46,7 +46,8 @@ var FAST_S = 2;
 var RATES_MAX = 16;
 var RATES_SLOW_MS = 500;
 /* Low-power router (#101; the Vantage theme's Appearance, data-vt-power):
-   the live numbers as always, the slow parts (Wi-Fi state, the radios'
+   links and routes every 5 s, the rest every 10 s on a stable network,
+   the slow parts (Wi-Fi state, the radios'
    iwinfo, client capabilities, temperatures, wired hosts) once every
    LOW_SLOW_MS, their last replies in between; nothing moves, and nothing
    stands still mid-move: no backdrop, no flow dots (applyPower) */
@@ -54,7 +55,7 @@ var LOW_SLOW_MS = 30 * 1000;
 /* ... and after LOW_IDLE_MS without input (a page left open), the full
    poll every LOW_IDLE_POLL_MS and no fast lane, until the next input */
 var LOW_IDLE_MS = 5 * 60 * 1000;
-var LOW_IDLE_POLL_MS = 30 * 1000;
+var LOW_IDLE_POLL_MS = kit.LOW_IDLE_POLL_MS;
 /* iwinfo info costs the router 15-22 ms an interface: asked again after
    IWINFO_MS, or at once when the interface's state moved (its radio up,
    down, pending or reconfigured in luci.vantage wireless; its channel,
@@ -122,7 +123,7 @@ var SWITCH_DRY = 6;
 /* how long the line counted by its switch port's chip keeps the last
    rate measured there while polls bring no new one (another call was
    reading the chip, a counter went back), and its port while they bring
-   no switch map: three polls and a little, by the browser's clock */
+   no switch map. Low-power retries a miss on the next 5 s tick. */
 var CHIP_HOLD_MS = 20 * 1000;
 /* After a slow answer (slowWait) the next call waits ten times as long as
    that one took, SLOW_WAIT_MAX_MS at most. A call measured over
@@ -695,6 +696,30 @@ function forgetLane(st, reset, prefix, order) {
 	});
 }
 
+/* Ignore counter, uptime and lease timer changes. Include every port:
+   a DSA conduit can stay up while its WAN loses carrier, and a secondary
+   line going down changes whether we can show multipath weights. */
+function networkKey(ifaces, devs, routes) {
+	if (!Array.isArray(ifaces) || !record(devs) || !Array.isArray(routes)) return null;
+	function addresses(list) {
+		return Array.isArray(list) ? list.map(function(a) { return a && [ a.address, a.mask ]; }) : null;
+	}
+	return JSON.stringify([
+		ifaces.map(function(i) {
+			return i && [ i.interface, i.up, i.pending, i.proto, i.device, i.l3_device, i.metric, i.ip4table, i.ip6table,
+				addresses(i['ipv4-address']), addresses(i['ipv6-address']), addresses(i['ipv6-prefix']), i['dns-server'],
+				Array.isArray(i.route) && i.route.map(function(r) {
+					return r && [ r.target, r.mask, r.nexthop, r.metric, r.table, r.source ];
+				}) ];
+		}),
+		Object.keys(devs).sort().map(function(n) {
+			var d = devs[n];
+			return d && [ n, d.up, d.carrier, d.speed, d.duplex, d.type, d.devtype, d.parent,
+				d.conduit, d['hw-tc-offload'], d['bridge-members'] ];
+		}), routes
+	]);
+}
+
 /* Search: under the Vantage theme its command palette (Ctrl+K or "/")
    also finds what the dashboard knows, while this page is open. The
    palette sends SEARCH_EVENT on window when it opens and each time its
@@ -1244,7 +1269,12 @@ return view.extend(Object.assign({
 	   lost: the device's own status call was not answered, and the rest
 	   is nothing to show (refresh) */
 	fetch: function() {
-		var started = Date.now(), self = this, order = readOrder(this);
+		return this.readDashboard(null);
+	},
+
+	readDashboard: function(probe) {
+		var started = probe ? probe.started : Date.now(), self = this;
+		var order = probe ? probe.order : readOrder(this);
 		/* Low-power router: the slow parts once every LOW_SLOW_MS */
 		var age = started - this.slowAt;
 		var slow = !lowPower() || !this.slowCache || !(age >= 0 && age < LOW_SLOW_MS);
@@ -1271,8 +1301,8 @@ return view.extend(Object.assign({
 			   when this call was (lost, below) */
 			L.resolveDefault(callInfo(), null),
 			L.resolveDefault(callRead('/proc/stat'), ''),
-			L.resolveDefault(callIfDump(), null),
-			L.resolveDefault(callDevs(), null),
+			probe && probe.ifaces || L.resolveDefault(callIfDump(), null),
+			probe && probe.devs || L.resolveDefault(callDevs(), null),
 			/* null when the call fails: no answer is not "no radios" (nor
 			   no sensors or no wired hosts, which then read as none) */
 			slow ? L.resolveDefault(callWifi(), null) : Promise.resolve(kept.wifi),
@@ -1280,7 +1310,7 @@ return view.extend(Object.assign({
 			slow ? L.resolveDefault(callThermal(), null) : Promise.resolve(kept.thermal),
 			slow ? L.resolveDefault(callWired(), null) : Promise.resolve(kept.wired),
 			/* null when the call fails (an older plugin): netifd's metrics decide */
-			L.resolveDefault(callRoutes(), null)
+			probe && probe.routes || L.resolveDefault(callRoutes(), null)
 		]).then(function(r) {
 			/* no answer, ubus' error code in its place (a number), or a
 			   reply without the uptime every answer carries */
@@ -1648,8 +1678,14 @@ return view.extend(Object.assign({
 		   SWITCH_WAIT_MS later, and when says nothing of when ethtool ran */
 		var hw = raw.hw && raw.hw.counters, lineDevs = m.uplinks.map(function(x) { return x.statsDev; });
 		var devCounters = Object.create(null);
+		this.switchChanged = false;
 		Object.keys(raw.devs || {}).forEach(function(n) {
 			var s = raw.devs[n] && raw.devs[n].statistics, c = hw && hw[n] && lineDevs.indexOf(n) < 0 ? hw[n] : null;
+			/* Finish the first chip interval, then retry when one port
+			   loses or regains chip counters in an otherwise valid reply. */
+			var prev = st.devPrev && st.devPrev[n];
+			if (raw.devs[n] && raw.devs[n].carrier !== false && !!c !== !!(prev && prev.src === 'switch'))
+				self.switchChanged = true;
 			if (c) devCounters[n] = { rx: c.rx, tx: c.tx, src: 'switch', at: c.at };
 			else if (s) devCounters[n] = { rx: s.rx_bytes, tx: s.tx_bytes };
 		});
@@ -2028,6 +2064,12 @@ return view.extend(Object.assign({
 		/* the line's device, then the VLANs that come off it (model.lineVlans) */
 		var devs = dev ? [ dev ].concat(up.minus || []) : [];
 		if (document.hidden || !this.el || this.idle()) return Promise.resolve();
+		/* Keep the initial CPU pair. Even if /proc/stat never answers,
+		   the regular poll takes over after these two attempts. */
+		if (lowPower()) {
+			if (st.cpuMeasured || st.lowSamples >= 2) return Promise.resolve();
+			st.lowSamples = (st.lowSamples || 0) + 1;
+		}
 		var read = st.fastRead = { order: readOrder(this) };
 		return Promise.all([ L.resolveDefault(callRead('/proc/stat'), '') ].concat(devs.map(function(n) {
 			return L.resolveDefault(callDev(n), null);
@@ -2336,9 +2378,29 @@ return view.extend(Object.assign({
 		this.paint();
 	},
 
+	/* One scheduler and one in-flight guard for both kinds of poll. A
+	   change or an incomplete check upgrades this tick to a full sample. */
+	checkNetwork: function() {
+		var self = this, last = this.lastRaw, started = Date.now();
+		var before = networkKey(last.ifaces, last.devs, last.routes);
+		if (!before) return this.fetch();
+		var order = readOrder(this);
+		return Promise.all([ L.resolveDefault(callIfDump(), null), L.resolveDefault(callDevs(), null),
+			L.resolveDefault(callRoutes(), null) ]).then(function(r) {
+			if (document.hidden) { self.st.paused = true; return null; }
+			var routes = r[2] && r[2].routes;
+			if (lowPower() && networkKey(r[0], r[1], routes) === before) return null;
+			/* The plugin can answer with { routes: null }. Retry that
+			   lookup as we do a rejected call. An empty list is valid. */
+			return self.readDashboard({ started: started, order: order, ifaces: r[0], devs: record(r[1]) ? r[1] : null,
+				routes: Array.isArray(routes) ? r[2] : null });
+		});
+	},
+
 	refresh: function() {
 		var self = this;
 		if (document.hidden) { this.st.paused = true; this.paintLive(); return Promise.resolve(); }
+		var resumed = this.st.paused;
 		/* back from a hidden tab: CPU starts over, rather than read as the
 		   average over the time nobody was looking */
 		if (this.st.paused) { this.st.stat = null; this.st.paused = false; this.paintLive(); }
@@ -2350,7 +2412,15 @@ return view.extend(Object.assign({
 		if (this.fetching || (since >= 0 && since < (this.idle() ? LOW_IDLE_POLL_MS : 2000))) return Promise.resolve();
 		this.fullAt = Date.now();
 		this.fetching = true;
-		return this.fetch().then(function(raw) {
+		/* Only the midpoint tick can skip a sample. Allow half a tick
+		   of jitter. Retry lost counters before the switch hold expires. */
+		var last = this.lastRaw, age = last ? this.fullAt - last.started : NaN;
+		var check = lowPower() && !resumed && !this.st.lastErr && !this.idle() && this.slowCache && !this.hintsHot &&
+			age >= 0 && age < kit.sampleMs() - POLL_S * 500 && this.fullAt - this.slowAt < LOW_SLOW_MS &&
+			!last.lost && !last.wifiMissing && !last.wiredPartial && !this.switchChanged && (!this.hwGot || last.hw) &&
+			(!this.st.chip || this.st.chip.since >= last.at);
+		return (check ? this.checkNetwork() : this.fetch()).then(function(raw) {
+			if (raw === null) return;
 			/* the device did not answer: what is shown stays, as old as
 			   it is (paintLive), instead of the defaults of a poll that
 			   read nothing */
