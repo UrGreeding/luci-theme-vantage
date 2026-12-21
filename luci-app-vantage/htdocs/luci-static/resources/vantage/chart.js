@@ -69,10 +69,16 @@ var METHODS = {
 	   history point [ t, rx, tx ]: the uplink receives what clients
 	   download, a radio sends it. */
 	chartSeries: function() {
-		var m = this.m;
-		var list = [ { key: m.uplink ? lineKey(m.uplink) : 'uplink', label: m.uplink ? _('Uplink %s').format(m.uplink.dev) : _('Uplink', 'vantage'), dn: 1, up: 2 } ];
-		this.extraLines().forEach(function(x) { list.push({ key: lineKey(x), label: _('Uplink %s').format(x.dev), dn: 1, up: 2 }); });
-		m.radios.forEach(function(r) { list.push({ key: r.id, label: _('%s radio').format(r.bandLabel), dn: 2, up: 1 }); });
+		var m = this.m, st = this.st || {};
+		var list = [ { key: m.uplink ? lineKey(m.uplink) : 'uplink', label: m.uplink ? _('Uplink %s').format(m.uplink.dev) : _('Uplink', 'vantage'),
+			dn: 1, up: 2, live: !!st.uplinkRate } ];
+		this.extraLines().forEach(function(x) {
+			var key = lineKey(x);
+			list.push({ key: key, label: _('Uplink %s').format(x.dev), dn: 1, up: 2, live: !!(st.extraRates && st.extraRates[key]) });
+		});
+		m.radios.forEach(function(r) {
+			list.push({ key: r.id, label: _('%s radio').format(r.bandLabel), dn: 2, up: 1, live: !!(st.radioRates && st.radioRates[r.id]) });
+		});
 		return list;
 	},
 
@@ -100,7 +106,9 @@ var METHODS = {
 		dom.content(el.chartRows, list.map(function(s) {
 			var d = (net[s.key] || []).filter(function(p) { return p[0] >= dm.t0 - POLL_S * 1000; });
 			var sd = series.stats(d, s.dn, dm.t0), su = series.stats(d, s.up, dm.t0);
-			var last = d.length ? d[d.length - 1] : null, fresh = !!(last && now - last[0] < POLL_S * 3000);
+			/* A recent point can predate a counter reset. Keep it on the
+			   curve and out of the live readout until a rate returns. */
+			var last = d.length ? d[d.length - 1] : null, fresh = !!(s.live && last && now - last[0] < POLL_S * 3000);
 			var g = series.chartGeom(style, sd.peak, su.peak, rateUnit()), pk = fmt.rateParts(sd.peak, su.peak);
 			samples = Math.max(samples, sd.n);
 

@@ -1396,6 +1396,11 @@ percent smaller than the text around it so it looks the same size.
   in the mt798x builds) it kills rpcd (#124), and no group grants it. The
   host hints (DHCP leases, ARP) every 30 s, and on each of the three
   polls after a station or wired host first appears.
+- **Counter resets.** Device, local station and WireGuard peer rates
+  start over when a counter drops, its source changes or a delta
+  exceeds the rate limit. A repeated sample keeps the previous rate.
+  Resetting one counter leaves the others alone. The 20 s hold for
+  swconfig WAN measurements still applies.
 - **Speed units**, under the theme's Appearance with the dashboard, bits
   by default: the dashboard reads its traffic (the live rates, the charts'
   axes, the client rows and the cards) in bytes instead — the same numbers
