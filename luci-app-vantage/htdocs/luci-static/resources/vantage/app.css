@@ -1904,6 +1904,7 @@ html[data-darkmode="true"] .vt-app {
 }
 .vt-app .vt-icon-pick:hover { border-color: var(--vt-line-2); color: var(--vt-text); }
 .vt-app .vt-icon-pick[aria-pressed="true"] { background: var(--vt-accent-fill); border-color: var(--vt-accent-line); color: var(--vt-accent-fill-ink); }
+.vt-app .vt-icon-picks-auto .vt-icon-auto { border: .125rem dashed var(--vt-accent); background: var(--vt-accent-soft); color: var(--vt-accent-text); }
 .vt-app .vt-rename-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
 .vt-app .vt-rename-actions .vt-hint { flex-basis: 100%; font-size: var(--vt-fs-micro); }
 .vt-app .vt-form-err { color: var(--vt-err); font-size: var(--vt-fs-sm); }

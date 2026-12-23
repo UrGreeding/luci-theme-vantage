@@ -560,7 +560,11 @@ var METHODS = {
 	/* inline alias editor; Enter saves, Escape cancels, empty clears */
 	startRename: function(c) {
 		var self = this;
-		this.nameForm({ editing: { mac: c.mac }, value: c.alias || '', icon: (this.aliases[c.mac] && this.aliases[c.mac].icon) || null, icons: names.ICONS,
+		var stored = (this.aliases[c.mac] && this.aliases[c.mac].icon) || null;
+		/* what Automatic shows: the icon the details show when none is
+		   stored, else what the name alone would give */
+		this.nameForm({ editing: { mac: c.mac }, value: c.alias || '', icon: stored, icons: names.ICONS,
+			auto: stored ? (names.guessIcon(c.name) || 'device') : (c.icon || 'device'),
 			placeholder: _('e.g. Living room TV', 'vantage'), label: _('Device name'), group: _('Device type'),
 			save: function(name, ic) { return self.saveAlias(c.mac, name, ic); } });
 	},
@@ -576,7 +580,8 @@ var METHODS = {
 
 	/* The name form in the drawer's slot. o: editing (what ui.editing
 	   holds while it is open), value and icon (the stored ones), icons
-	   (to pick from), placeholder, label, group (the picks' name), save
+	   (to pick from), auto (the icon Automatic gives, marked while no
+	   icon is picked), placeholder, label, group (the picks' name), save
 	   (name, icon) -> Promise<true | false | error text> */
 	nameForm: function(o) {
 		var self = this, slot = this.el.renameSlot, chosen = { icon: o.icon };
@@ -610,12 +615,12 @@ var METHODS = {
 		};
 		var iconName = E('span', { 'class': 'vt-icon-name' });
 		function showIcon(id) {
-			txt(iconName, id ? (labels[id] || id) : _('Automatic'));
+			txt(iconName, id ? (labels[id] || id) : o.auto ? _('Automatic') + ' · ' + (labels[o.auto] || o.auto) : _('Automatic'));
 		}
 		showIcon(chosen.icon);
 		var iconBtns = o.icons.map(function(ic) {
 			var label = labels[ic] || ic;
-			return E('button', { 'type': 'button', 'class': 'vt-icon-pick', 'data-icon': ic,
+			return E('button', { 'type': 'button', 'class': 'vt-icon-pick' + (ic === o.auto ? ' vt-icon-auto' : ''), 'data-icon': ic,
 				'title': label, 'aria-label': label, 'aria-pressed': String(chosen.icon === ic),
 				'mouseenter': function() { showIcon(ic); },
 				'mouseleave': function() { showIcon(chosen.icon); },
@@ -625,8 +630,11 @@ var METHODS = {
 					chosen.icon = chosen.icon === ic ? null : ic;
 					showIcon(chosen.icon);
 					iconBtns.forEach(function(b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-icon') === chosen.icon)); });
+					picksBox.classList.toggle('vt-icon-picks-auto', !chosen.icon);
 				} }, [ icon(ic) ]);
 		});
+		/* no icon picked: the one Automatic gives has a dashed outline */
+		var picksBox = E('div', { 'class': 'vt-icon-picks' + (chosen.icon ? '' : ' vt-icon-picks-auto'), 'role': 'group', 'aria-label': o.group }, iconBtns);
 		function save() {
 			/* one save at a time: Enter does not pass the disabled button */
 			if (saveBtn.disabled) return;
@@ -661,7 +669,7 @@ var METHODS = {
 		} }, [
 			E('label', { 'class': 'vt-rename-label' }, [ _('Name'), input ]),
 			E('div', { 'class': 'vt-icon-caption' }, [ E('span', {}, [ _('Icon') ]), iconName ]),
-			E('div', { 'class': 'vt-icon-picks', 'role': 'group', 'aria-label': o.group }, iconBtns),
+			picksBox,
 			err,
 			E('div', { 'class': 'vt-rename-actions' }, [
 				saveBtn,
