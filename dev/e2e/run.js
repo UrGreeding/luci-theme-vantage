@@ -1080,6 +1080,51 @@ async function runSuite(driver, baseUrl) {
 		} finally { await page.close(); }
 	});
 
+	await run('OpenClash on a phone: a plain cell grows to its editor, a config file\'s traffic spans the card, Update sits beside Edit', async () => {
+		const page = await driver.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true });
+		try {
+			await page.goto(baseUrl + '/?scenario=router');
+			await waitReady(page);
+			const css = fs.readFileSync(path.join(__dirname, '..', '..', 'luci-theme-vantage/htdocs/luci-static/vantage/vantage.css'), 'utf8');
+			const got = await page.evaluate(async css => {
+				const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+				const btn = (cls, v) => '<input type="button" class="cbi-button ' + cls + '" value="' + v + '">';
+				const show = async (pageName, html) => {
+					document.head.innerHTML = '<style>' + css + '</style>';
+					document.body.className = 'vt-auth';
+					document.body.setAttribute('data-page', pageName);
+					document.body.innerHTML = '<main id="maincontent" class="vt-main"><div class="cbi-section"><table class="table">' + html + '</table></div></main>';
+					await frame();
+				};
+				const box = sel => document.querySelector(sel).getBoundingClientRect();
+				const out = {};
+
+				/* Config Manage: the file list, and the editor in a plain <td> */
+				await show('admin-services-openclash-config',
+					'<tr class="tr cbi-section-table-row" id="file">' +
+					'<td class="td" data-title="Name">a.yaml</td><td class="td" data-title="Size">12 KB</td>' +
+					'<td class="td" data-title="Traffic" id="sub"><div class="oc-sub-info">1.2 GB / 100 GB</div></td><td class="td" data-title="Updated">12-23</td>' +
+					'<td class="td cbi-section-actions" data-title="Actions"><div class="oc-actions-menu">' + btn('cbi-input-apply', 'Switch') + '</div></td></tr>' +
+					'<tr class="tr"><td class="cbi-value oc-merge-value" id="ed"><div style="height:700px"></div></td></tr>' +
+					'<tr class="tr"><td class="td" id="below">next</td></tr>');
+				out.subFull = Math.abs(box('#sub').width - box('#file').width) < 2;
+				out.editorGrows = box('#ed').height >= 700 && box('#below').top >= box('#ed').bottom - 1;
+
+				/* Config Subscribe: Update in its own cell, Edit and ... after it */
+				await show('admin-services-openclash-config-subscribe',
+					'<tr class="tr cbi-section-table-row">' +
+					'<td class="td" data-title="Name">sub</td><td class="td" data-title="Address">example</td>' +
+					'<td class="td" data-title="Update" id="upd">' + btn('cbi-input-reload', 'Update') + '</td>' +
+					'<td class="td cbi-section-actions" id="acts">' + btn('cbi-button-edit', 'Edit') + btn('cbi-button-remove', '...') + '</td></tr>');
+				out.sameRow = Math.abs(box('#upd').top - box('#acts').top) < 2;
+				out.wide = document.documentElement.scrollWidth;
+				return out;
+			}, css);
+			assert.deepEqual(got, { subFull: true, editorGrows: true, sameRow: true, wide: 390 });
+			assert.deepEqual(page.pageErrors, []);
+		} finally { await page.close(); }
+	});
+
 	await run('sheets on a phone: pulled down they follow the finger, a fling closes them, standing still springs back', async () => {
 		const page = await driver.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true });
 		try {

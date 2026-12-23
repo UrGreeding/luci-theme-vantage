@@ -4085,6 +4085,20 @@ body[data-page="admin-system-filemanager"] .sort-button { border-color: var(--li
 	/* LuCI's wide columns (col-7 and up: a package's description, a
 	   connection's addresses) take the card's width */
 	:is(.vt-main, .modal) .table .tr > .td[data-title]:is(.col-7, .col-8, .col-9, .col-10) { flex-basis: 100%; }
+	/* a plain <td> of a card (a plugin's own cell, without .td) drops the
+	   row height too: OpenClash's config editor sits in one, and at 2.75rem
+	   its 700 px editor ran over the key hint and the section below */
+	:is(.vt-main, .modal) .table .tr > td:not(.td) { height: auto; }
+	/* OpenClash, Config Manage: a file's subscription traffic and its
+	   Switch / Edit / Download / ... row are wider than half a card; its
+	   buttons had no inset, their words ran into the border */
+	body[data-page="admin-services-openclash-config"] .table .tr > .td:has(.oc-sub-info, .oc-actions-menu) { flex-basis: 100% !important; }
+	body[data-page="admin-services-openclash-config"] .table .tr > .td :is(.cbi-input-apply, .oc-actions-menu-btn) { padding-inline: .75rem; }
+	/* OpenClash, Config Subscribe: Update sits beside Edit and ..., not on
+	   a row of its own, with an inset as theirs */
+	body[data-page="admin-services-openclash-config-subscribe"] .table .tr > .td:has(.cbi-input-reload) { flex: 0 0 auto !important; padding-right: .5rem; }
+	body[data-page="admin-services-openclash-config-subscribe"] .table .tr > .td:has(.cbi-input-reload) + .td.cbi-section-actions { flex: 1 1 0 !important; padding-left: 0; }
+	body[data-page="admin-services-openclash-config-subscribe"] .table .tr > .td .cbi-input-reload { padding-inline: .75rem; }
 	/* a card's cell is as high as its label and value, with the inset of
 	   every other card's: the table's row height and padding above are
 	   not its (larger text ran into the next cell) */
