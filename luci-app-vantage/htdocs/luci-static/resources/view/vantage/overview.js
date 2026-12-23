@@ -3796,8 +3796,9 @@ return view.extend(Object.assign({
 		var self = this, key = names.normMac(mac);
 		var op = names.aliasOp(key ? this.aliases[key] || null : null, mac, name, iconName);
 		if (!op.ok) return Promise.resolve(op.error);
-		var value = op.op === 'add' || op.op === 'set' ? op.values.name : '';
-		var icon = value ? (names.validIcon(iconName) || '') : '';
+		var kept = op.op === 'add' || op.op === 'set';
+		var value = kept ? (op.values.name || '') : '';
+		var icon = kept ? (names.validIcon(iconName) || '') : '';
 		return Promise.resolve(callSetAlias(key, value, icon)).then(function(r) {
 			return (r && typeof r === 'object' && r.ok === true) ? true : self.aliasError(r);
 		}, function() { return false; }).then(function(res) {

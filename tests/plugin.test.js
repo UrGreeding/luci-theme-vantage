@@ -795,6 +795,26 @@ test('a name stored as asked already is not written again; whatever differs is',
 	}
 });
 
+/* A station's icon picked without a name of its own (UrGreeding fork): kept, the
+   name the dashboard finds still shown; taken away with the icon. A
+   port's icon goes with its name. */
+const ICON_ONLY_CASES = [
+	{ method: 'set_alias', args: { mac: MAC, name: '', icon: 'blanket' } },
+	{ method: 'set_alias', sections: [ client('a', MAC, 'TV', 'tv') ], args: { mac: MAC, name: '', icon: 'blanket' } },
+	{ method: 'set_alias', sections: [ { '.name': 'a', '.type': 'client', '.anonymous': true, mac: MAC, icon: 'blanket' } ], args: { mac: MAC, name: '', icon: 'blanket' } },
+	{ method: 'set_alias', sections: [ { '.name': 'a', '.type': 'client', '.anonymous': true, mac: MAC, icon: 'blanket' } ], args: { mac: MAC, name: '', icon: '' } },
+	{ method: 'set_port', args: { device: 'lan3', name: '', icon: 'tv' } }
+];
+
+test('an icon alone is kept for a station, without a name; a port\'s icon needs its name', () => {
+	for (const r of [ runShim(ICON_ONLY_CASES) ].concat(NO_UCODE ? [] : [ runUcode(ICON_ONLY_CASES) ])) {
+		assert.deepEqual(r.map(x => x.reply && x.reply.op), [ 'add', 'set', 'set', 'delete', 'none' ]);
+		assert.deepEqual(r.map(x => x.committed), [ true, true, false, true, false ]);
+		assert.deepEqual(r.slice(0, 2).map(x => x.sections.map(q => [ q.mac, q.name, q.icon ])), [ [ [ MAC, undefined, 'blanket' ] ], [ [ MAC, undefined, 'blanket' ] ] ]);
+		assert.deepEqual(r[3].sections, []);
+	}
+});
+
 /* What the uci double shows of libuci here: a cursor commits what it
    read, with its change; `others` are sections that someone else commits,
    one after each read of the names (review 1.3.3 #1). And the override of

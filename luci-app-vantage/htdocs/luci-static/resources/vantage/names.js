@@ -225,9 +225,11 @@ return baseclass.extend({
 			if (!sid) return { ok: false, error: _('The stored name has an invalid section id') };
 		}
 		var ic = this.validIcon(icon);
-		if (!v.value) return sid ? { ok: true, op: 'delete', sid: sid } : { ok: true, op: 'none' };
+		/* an icon alone is kept: the name shown stays the one found */
+		if (!v.value && !ic) return sid ? { ok: true, op: 'delete', sid: sid } : { ok: true, op: 'none' };
 		if (sid) return { ok: true, op: 'set', sid: sid, values: { name: v.value, icon: ic || '' } };
-		var values = { mac: m, name: v.value };
+		var values = { mac: m };
+		if (v.value) values.name = v.value;
 		if (ic) values.icon = ic;
 		return { ok: true, op: 'add', values: values };
 	},
@@ -252,9 +254,9 @@ return baseclass.extend({
 		var out = Object.create(null), self = this, n = 0;
 		(Array.isArray(sections) ? sections : []).forEach(function(s) {
 			if (!s || s['.type'] !== 'client' || ++n > ALIAS_MAX) return;
-			var mac = self.normMac(s.mac), v = self.validateAlias(s.name);
-			if (!mac || out[mac] || !v.ok || !v.value) return;
-			out[mac] = { sid: str(s['.name']), name: v.value, icon: self.validIcon(s.icon) };
+			var mac = self.normMac(s.mac), v = self.validateAlias(s.name), ic = self.validIcon(s.icon);
+			if (!mac || out[mac] || !v.ok || (!v.value && !ic)) return;
+			out[mac] = { sid: str(s['.name']), name: v.value || null, icon: ic };
 		});
 		return out;
 	},

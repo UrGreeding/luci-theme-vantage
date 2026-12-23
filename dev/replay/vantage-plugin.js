@@ -314,7 +314,8 @@ function storeName(uci, kind, opt, key, same, name, icon, max) {
 	const sections = uci.sections(), all = sections.filter(s => s['.type'] === kind);
 	const mine = all.filter(same);
 	let sid = mine.length ? mine[0]['.name'] : null, op;
-	if (name === '') {
+	/* a station's icon alone, without a name of its own, is kept */
+	if (name === '' && icon === '') {
 		if (!sid) return { ok: true, op: 'none' };
 		mine.forEach(s => uci.del(s['.name']));
 		op = 'delete';
@@ -322,10 +323,11 @@ function storeName(uci, kind, opt, key, same, name, icon, max) {
 	else {
 		if (sid) {
 			/* stored as asked already: nothing is written */
-			if (mine.length === 1 && mine[0][opt] === key && mine[0].name === name && (mine[0].icon ?? null) === (icon || null)) return { ok: true, op: 'set' };
+			if (mine.length === 1 && mine[0][opt] === key && (mine[0].name ?? '') === name && (mine[0].icon ?? null) === (icon || null)) return { ok: true, op: 'set' };
 			/* one section a key: update the first, drop duplicates */
 			mine.slice(1).forEach(s => uci.del(s['.name']));
 			if (icon === '' && mine[0].icon != null) uci.del(sid, 'icon');
+			if (name === '' && mine[0].name != null) uci.del(sid, 'name');
 			op = 'set';
 		}
 		else {
@@ -335,7 +337,7 @@ function storeName(uci, kind, opt, key, same, name, icon, max) {
 			op = 'add';
 		}
 		uci.set(sid, opt, key);
-		uci.set(sid, 'name', name);
+		if (name !== '') uci.set(sid, 'name', name);
 		if (icon !== '') uci.set(sid, 'icon', icon);
 	}
 	if (!uci.commit()) {
@@ -366,8 +368,10 @@ function setPort(uci, args) {
 	if (typeof device !== 'string' || !PORT_DEV.test(device)) return { ok: false, error: 'invalid-device' };
 	const v = validateName(args.name);
 	if (!v.ok) return v;
-	const icon = args.icon ?? '';
+	let icon = args.icon ?? '';
 	if (icon !== '' && icon !== 'ap' && !ICONS.includes(icon)) return { ok: false, error: 'invalid-icon' };
+	/* a port's icon goes with its name */
+	if (v.value === '') icon = '';
 	const r = storeName(uci, 'port', 'device', device, s => s.device === device, v.value, icon, MAX_PORT_NAMES);
 	return r.ok ? { ...r, device } : r;
 }

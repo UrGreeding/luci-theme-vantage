@@ -122,11 +122,15 @@ test('saving a name: set_alias with the normalised MAC, names reloaded after eve
 		assert.equal(reloads, before + 1, 'aliases reloaded');
 	}
 	assert.deepEqual(calls[0], [ '00:00:5e:00:53:21', 'TV', 'tv' ]);
-	/* removing a name, and an unknown icon: sent as empty strings */
+	/* an unknown icon: sent as an empty string; an icon without a name is
+	   kept (the name found still shown); neither: the name removed */
 	REPLIES['luci.vantage set_alias'] = (...a) => { calls.push(a); return Promise.resolve({ ok: true }); };
 	await self.saveAlias('00:00:5e:00:53:21', 'TV', 'rocket');
 	await self.saveAlias('00:00:5e:00:53:21', '', 'tv');
-	assert.deepEqual(calls.slice(-2), [ [ '00:00:5e:00:53:21', 'TV', '' ], [ '00:00:5e:00:53:21', '', '' ] ]);
+	self.aliases['00:00:5e:00:53:21'] = { sid: 'a', name: 'TV', icon: 'tv' };
+	await self.saveAlias('00:00:5e:00:53:21', '', null);
+	assert.deepEqual(calls.slice(-3), [ [ '00:00:5e:00:53:21', 'TV', '' ], [ '00:00:5e:00:53:21', '', 'tv' ], [ '00:00:5e:00:53:21', '', '' ] ]);
+	self.aliases = Object.create(null);
 	/* refused before any call */
 	const n = calls.length;
 	assert.equal(typeof await self.saveAlias('01:00:5e:00:53:21', 'TV', null), 'string');
@@ -5246,6 +5250,52 @@ test('a port\'s name (#196): the form a device\'s name has, with an access point
 	assert.equal([ ...src.matchAll(/callSetPort\(/g) ].length, 1);
 	assert.equal([ ...src.matchAll(/\.savePort\(/g) ].length, 2, 'the form saves, and the removal of a name whose port is not here');
 	assert.match(src, /\n\tdropPortName: function\(dev\) \{[\s\S]*?\n\t\tthis\.savePort\(dev, '', null\)\.then\(/, 'an empty name, nothing else');
+});
+
+test('a device\'s name form: with no icon picked, the icon Automatic gives is outlined and named; a stored icon is pressed instead', async () => {
+	const saved = { E: global.E, document: global.document, window: global.window };
+	withFakeDom(() => { Object.assign(saved, { fake: { E: global.E, document: global.document, window: global.window } }); });
+	Object.assign(global, saved.fake);
+	try {
+		const f = Object.create(dview);
+		f.ui = { drawer: { kind: 'client', id: '00:00:5e:00:53:31' }, editing: null };
+		f.el = {};
+		const saves = [];
+		f.saveAlias = (mac, name, ic) => { saves.push([ mac, name, ic ]); return Promise.resolve(true); };
+		f.rerender = () => {};
+		f.paintDrawer = () => {};
+		const mac = '00:00:5e:00:53:31';
+		/* nothing stored: Automatic is what the details show */
+		f.aliases = { [mac]: { name: '电热毯' } };
+		let slot = f.el.renameSlot = new FNode('div');
+		f.startRename({ mac, alias: '电热毯', name: '电热毯', icon: 'blanket' });
+		let box = slot.find('vt-icon-picks')[0], caption = slot.find('vt-icon-name')[0];
+		const autoOf = s => s.find('vt-icon-auto').map(b => b.getAttribute('data-icon'));
+		assert.deepEqual(autoOf(slot), [ 'blanket' ]);
+		assert.ok(box.classList.contains('vt-icon-picks-auto'), 'outlined while nothing is picked');
+		assert.equal(caption.textContent, 'Automatic · Electric blanket');
+		assert.equal(slot.find('vt-icon-pick').filter(b => b.getAttribute('aria-pressed') === 'true').length, 0, 'Automatic is not a stored pick');
+		const fan = slot.find('vt-icon-pick').find(b => b.getAttribute('data-icon') === 'fan');
+		fan.on.click();
+		assert.ok(!box.classList.contains('vt-icon-picks-auto'), 'a pick takes the outline away');
+		assert.equal(caption.textContent, 'Fan');
+		fan.on.click();
+		assert.ok(box.classList.contains('vt-icon-picks-auto'), 'and unpicking it brings it back');
+		assert.equal(caption.textContent, 'Automatic · Electric blanket');
+		slot.find('vt-btn-primary')[0].on.click();
+		await new Promise(r => setTimeout(r, 0));
+		assert.deepEqual(saves, [ [ mac, '电热毯', null ] ], 'Automatic saves no icon');
+		/* a stored icon is the pressed one; Automatic would give what the name gives */
+		f.aliases = { [mac]: { name: '小米电饭煲S1', icon: 'device' } };
+		slot = f.el.renameSlot = new FNode('div');
+		f.startRename({ mac, alias: '小米电饭煲S1', name: '小米电饭煲S1', icon: 'device' });
+		box = slot.find('vt-icon-picks')[0];
+		assert.deepEqual(slot.find('vt-icon-pick').filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.getAttribute('data-icon')), [ 'device' ]);
+		assert.deepEqual(autoOf(slot), [ 'cooker' ]);
+		assert.ok(!box.classList.contains('vt-icon-picks-auto'));
+		slot.find('vt-icon-pick').find(b => b.getAttribute('data-icon') === 'device').on.click();
+		assert.equal(slot.find('vt-icon-name')[0].textContent, 'Automatic · Rice cooker');
+	} finally { Object.assign(global, { E: saved.E, document: saved.document, window: saved.window }); }
 });
 
 test('a name kept for a port that is not reported any more: the Ports tile leads to that port\'s details, which say so of that port and remove the name', async () => {

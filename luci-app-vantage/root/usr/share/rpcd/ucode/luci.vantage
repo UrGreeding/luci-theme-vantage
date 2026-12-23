@@ -659,7 +659,8 @@ function store_name(kind, opt, key, same, name, icon, max) {
 
 	let sid = mine[0]?.['.name'], ok = true, op;
 
-	if (name == '') {
+	// a station's icon alone, without a name of its own, is kept
+	if (name == '' && icon == '') {
 		if (!sid)
 			return { ok: true, op: 'none' };
 
@@ -672,7 +673,7 @@ function store_name(kind, opt, key, same, name, icon, max) {
 		if (sid) {
 			// stored as asked already: nothing is written. A commit puts
 			// a new file in the old one's place, without its comments
-			if (length(mine) == 1 && mine[0][opt] == key && mine[0].name == name && mine[0].icon == (icon || null))
+			if (length(mine) == 1 && mine[0][opt] == key && (mine[0].name ?? '') == name && mine[0].icon == (icon || null))
 				return { ok: true, op: 'set' };
 
 			// one section a key: update the first, drop duplicates
@@ -681,6 +682,9 @@ function store_name(kind, opt, key, same, name, icon, max) {
 
 			if (icon == '' && mine[0].icon != null)
 				ok = uci.delete(CONFIG, sid, 'icon') && ok;
+
+			if (name == '' && mine[0].name != null)
+				ok = uci.delete(CONFIG, sid, 'name') && ok;
 
 			op = 'set';
 		}
@@ -698,7 +702,7 @@ function store_name(kind, opt, key, same, name, icon, max) {
 			op = 'add';
 		}
 
-		ok = ok && uci.set(CONFIG, sid, opt, key) && uci.set(CONFIG, sid, 'name', name) &&
+		ok = ok && uci.set(CONFIG, sid, opt, key) && (name == '' || uci.set(CONFIG, sid, 'name', name)) &&
 			(icon == '' || uci.set(CONFIG, sid, 'icon', icon));
 	}
 
@@ -761,6 +765,10 @@ function set_port(args) {
 
 	if (icon != '' && icon != 'ap' && !(icon in ICONS))
 		return { ok: false, error: 'invalid-icon' };
+
+	// a port's icon goes with its name
+	if (v.value == '')
+		icon = '';
 
 	let r = write_names(() => store_name('port', 'device', device, (s) => s.device == device, v.value, icon, MAX_PORT_NAMES));
 

@@ -84,6 +84,20 @@ test('aliasOp: invalid MAC, name or section id never reaches uci', () => {
 		assert.equal(names.aliasOp({ sid: sid }, MAC, 'TV', 'tv').ok, false, String(sid));
 });
 
+test('aliasOp and aliasMap: an icon picked without a name is kept, the name found still shown', () => {
+	assert.deepEqual(names.aliasOp(null, MAC, '', 'blanket'), { ok: true, op: 'add', values: { mac: MAC, icon: 'blanket' } });
+	assert.deepEqual(names.aliasOp({ sid: 'a' }, MAC, '  ', 'blanket'), { ok: true, op: 'set', sid: 'a', values: { name: '', icon: 'blanket' } });
+	assert.deepEqual(names.aliasOp({ sid: 'a' }, MAC, '', 'bogus'), { ok: true, op: 'delete', sid: 'a' });
+	const m = names.aliasMap([
+		{ '.type': 'client', '.name': 'a', mac: MAC, icon: 'blanket' },
+		{ '.type': 'client', '.name': 'b', mac: '00:00:5e:00:53:02', icon: 'bogus' }
+	]);
+	assert.deepEqual(Object.keys(m), [ MAC ]);
+	assert.deepEqual([ m[MAC].name, m[MAC].icon ], [ null, 'blanket' ]);
+	const r = names.resolve({ mac: MAC, alias: m[MAC], hint: { name: 'zhimi-heater' } });
+	assert.deepEqual([ r.name, r.source, r.icon ], [ 'zhimi-heater', 'dhcp', 'blanket' ]);
+});
+
 test('aliasMap: stored names go through the same validation', () => {
 	const m = names.aliasMap([
 		{ '.type': 'client', '.name': 'a', mac: '00:00:5E:00:53:01', name: 'Good' },
