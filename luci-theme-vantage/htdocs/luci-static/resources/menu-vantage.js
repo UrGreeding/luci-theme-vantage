@@ -1286,6 +1286,73 @@ function setupTabGlide() {
 	};
 }
 
+/* An open dialog keeps the page behind it still, under a finger and under
+   the wheel: LuCI's modal, the palette, the phone's menu sheet (its scrim
+   shown) and anything else aria-modal, such as the dashboard's drawer.
+   body.modal-overlay-active's overflow: hidden does not hold a touch on
+   iOS, and the drawer and the sheet set nothing. Safari decides on a
+   touch's first move whether the page scrolls, so a move goes through only
+   where something inside the topmost dialog can still scroll that way (or
+   sideways, or a range slider); every other move, the scrim's included, is
+   held. Two fingers (zoom) and Ctrl+wheel are left alone. */
+function setupDialogLock() {
+	const shown = el => !!el && !el.hidden && el.getClientRects().length > 0;
+	const layerZ = el => {
+		for (let n = el; n && n !== document.body; n = n.parentElement) {
+			const cs = getComputedStyle(n);
+			if (cs.position === 'fixed') return parseInt(cs.zIndex, 10) || 0;
+		}
+		return 0;
+	};
+	const topDialog = () => {
+		const list = [];
+		const overlay = document.getElementById('modal_overlay');
+		if (document.body.classList.contains('modal-overlay-active') && shown(overlay)) list.push(overlay);
+		const scrim = document.getElementById('vt-scrim'), fly = document.getElementById('vt-flyout');
+		if (shown(scrim) && shown(fly)) list.push(fly);
+		document.querySelectorAll('[aria-modal="true"]').forEach(d => { if (shown(d) && !(overlay && overlay.contains(d))) list.push(d); });
+		let top = null, z = -Infinity;
+		for (const d of list) { const dz = layerZ(d); if (dz >= z) { top = d; z = dz; } }
+		return top;
+	};
+	/* from el out to the dialog: a box that scrolls and has room that way
+	   (down: the content moves up, to show what is below) */
+	const roomTo = (el, d, down) => {
+		for (let x = el; x; x = x === d ? null : x.parentElement) {
+			const cs = getComputedStyle(x);
+			if (/(auto|scroll)/.test(cs.overflowY) && x.scrollHeight > x.clientHeight + 1 &&
+			    (down ? x.scrollTop + x.clientHeight < x.scrollHeight - 1 : x.scrollTop > 0)) return true;
+		}
+		return false;
+	};
+	const sideways = (el, d) => {
+		for (let x = el; x; x = x === d ? null : x.parentElement)
+			if (/(auto|scroll)/.test(getComputedStyle(x).overflowX) && x.scrollWidth > x.clientWidth + 1) return true;
+		return false;
+	};
+	let touch = null;
+	document.addEventListener('touchstart', ev => {
+		const d = topDialog(), p = ev.touches[0];
+		touch = p ? { x: p.clientX, y: p.clientY, out: !d || !d.contains(ev.target) } : null;
+	}, { capture: true, passive: true });
+	document.addEventListener('touchmove', ev => {
+		const d = topDialog();
+		if (!d || !touch || ev.touches.length > 1) return;
+		const p = ev.touches[0], dx = p.clientX - touch.x, dy = p.clientY - touch.y, el = ev.target;
+		touch.x = p.clientX; touch.y = p.clientY;
+		if (!dx && !dy) return;
+		const side = Math.abs(dx) > Math.abs(dy);
+		if (!touch.out && d.contains(el) && ((el.matches && el.matches('input[type="range"]')) || (side && sideways(el, d)) ||
+		    ((dy <= 0 || side) && roomTo(el, d, true)) || ((dy >= 0 || side) && roomTo(el, d, false)))) return;
+		if (ev.cancelable) ev.preventDefault();
+	}, { capture: true, passive: false });
+	document.addEventListener('wheel', ev => {
+		const d = topDialog();
+		if (!d || ev.ctrlKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
+		if (!d.contains(ev.target) || !roomTo(ev.target, d, ev.deltaY > 0)) ev.preventDefault();
+	}, { capture: true, passive: false });
+}
+
 return baseclass.extend({
 	__init__() {
 		this.root = document.documentElement;
@@ -1303,6 +1370,7 @@ return baseclass.extend({
 		window.addEventListener('pageswap', leaveShell);
 		this.glide = setupTabGlide();
 		this.setupTooltips();
+		setupDialogLock();
 		setupStockEnhancers();
 		setupCharts();
 		setupNftFlow();

@@ -948,6 +948,95 @@ async function runSuite(driver, baseUrl) {
 		} finally { await page.close(); }
 	});
 
+	await run('dialogs on a phone: the page behind stays put under a finger or the wheel; the dialog itself still scrolls', async () => {
+		const page = await driver.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true });
+		try {
+			await page.goto(baseUrl + '/?scenario=router');
+			await waitReady(page);
+			/* the harness loads the theme's stylesheet, not its shell script:
+			   the lock, taken out of menu-vantage.js, runs as the shell runs it */
+			const shell = fs.readFileSync(path.join(__dirname, '..', '..', 'luci-theme-vantage/htdocs/luci-static/resources/menu-vantage.js'), 'utf8');
+			const lock = /\nfunction setupDialogLock\(\) \{\n[\s\S]*?\n\}\n/.exec(shell);
+			assert.ok(lock, 'menu-vantage.js has setupDialogLock()');
+			await page.evaluate(src => { (0, eval)(src + '\nsetupDialogLock();'); }, lock[0]);
+			const got = await page.evaluate(async () => {
+				const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+				/* one finger from the middle of el, dy pixels down (negative: up);
+				   true when the theme kept the browser from scrolling */
+				const swipe = (el, dy) => {
+					const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + Math.min(r.height / 2, 60);
+					const ev = (type, yy) => {
+						const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: yy });
+						return new TouchEvent(type, { touches: type === 'touchend' ? [] : [ t ], targetTouches: type === 'touchend' ? [] : [ t ], changedTouches: [ t ], bubbles: true, cancelable: true, composed: true });
+					};
+					el.dispatchEvent(ev('touchstart', y));
+					const kept = !el.dispatchEvent(ev('touchmove', y + dy));
+					el.dispatchEvent(ev('touchend', y + dy));
+					return kept;
+				};
+				const wheel = (el, dy) => {
+					const r = el.getBoundingClientRect();
+					return !el.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, clientX: r.left + r.width / 2, clientY: r.top + Math.min(r.height / 2, 60), bubbles: true, cancelable: true }));
+				};
+				const v = window.__vantageView, out = {};
+				const tile = document.querySelector('#vt-clients');
+				out.pageAlone = [ swipe(tile, 40), swipe(tile, -40), wheel(tile, 100) ];
+
+				v.openDrawer('client', v.m.clients[0].mac);
+				await frame();
+				const back = document.querySelector('.vt-drawer-back'), head = document.querySelector('.vt-drawer-head');
+				const body = document.querySelector('.vt-drawer-body');
+				out.drawerBack = [ swipe(back, 40), swipe(back, -40), wheel(back, 100) ];
+				out.drawerHead = [ swipe(head, 40), swipe(head, -40) ];
+				/* a drawer body with more than fits: up reads on, down at the top is the page's */
+				const tall = document.createElement('div');
+				tall.style.height = '3000px';
+				body.appendChild(tall);
+				body.scrollTop = 0;
+				await frame();
+				out.drawerBodyTop = { readOn: swipe(tall, -40), pastTop: swipe(tall, 40), wheelOn: wheel(tall, 100), wheelPastTop: wheel(tall, -100) };
+				body.scrollTop = body.scrollHeight;
+				await frame();
+				out.drawerBodyEnd = { back: swipe(tall, 40), pastEnd: swipe(tall, -40) };
+				tall.remove();
+				v.closeDrawer();
+				/* held while it slides out, until it is hidden */
+				const drawer = document.querySelector('.vt-drawer');
+				for (let i = 0; i < 100 && !drawer.hidden; i++) await new Promise(r => setTimeout(r, 20));
+				out.drawerGone = drawer.hidden;
+				out.afterDrawer = [ swipe(tile, 40), wheel(tile, 100) ];
+
+				/* LuCI's ui.showModal(): #modal_overlay > .modal, body.modal-overlay-active */
+				let overlay = document.getElementById('modal_overlay');
+				if (!overlay) { overlay = document.createElement('div'); overlay.id = 'modal_overlay'; document.body.appendChild(overlay); }
+				const modal = document.createElement('div');
+				modal.className = 'modal';
+				modal.appendChild(document.createElement('p')).textContent = 'A short dialog';
+				overlay.textContent = '';
+				overlay.appendChild(modal);
+				document.body.classList.add('modal-overlay-active');
+				await frame();
+				out.modal = [ swipe(overlay, 40), swipe(modal, -40), wheel(overlay, 100) ];
+				document.body.classList.remove('modal-overlay-active');
+				await frame();
+				out.afterClose = [ swipe(tile, 40), wheel(tile, 100) ];
+				return out;
+			});
+			assert.deepEqual(got, {
+				pageAlone: [ false, false, false ],
+				drawerGone: true,
+				afterDrawer: [ false, false ],
+				drawerBack: [ true, true, true ],
+				drawerHead: [ true, true ],
+				drawerBodyTop: { readOn: false, pastTop: true, wheelOn: false, wheelPastTop: true },
+				drawerBodyEnd: { back: false, pastEnd: true },
+				modal: [ true, true, true ],
+				afterClose: [ false, false ]
+			});
+			assert.deepEqual(page.pageErrors, []);
+		} finally { await page.close(); }
+	});
+
 	await run('paired AP: observed link and delivery counters survive a poll on a phone', async () => {
 		const page = await driver.newPage({ viewport: { width: 320, height: 800 } });
 		try {
