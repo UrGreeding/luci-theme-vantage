@@ -59,6 +59,35 @@ var ICONS = [ 'phone', 'laptop', 'tablet', 'desktop', 'tv', 'speaker', 'printer'
 /* a port's: an access point's, which draws its box as a paired one's, or a station's */
 var PORT_ICONS = [ 'ap' ].concat(ICONS);
 
+/* Mi Home (米家) and other Chinese-market appliances, ahead of the rules
+   below: their default hostnames (vendor-kind-model_miioNNN), what they
+   are usually renamed to, in English or in Chinese. \b does not work next
+   to Chinese text, so those words stand outside it. Short words that start
+   other words (fan, lock, plug, light) must end there. */
+var GUESS_CN = [
+	[ /\b(?:xiaomi|mi|redmi)[-_ ]?pad(?![a-z])|小米平板/i, 'tablet' ],
+	[ /\b(?:xiaomi|mi)[-_ ]?\d{1,2}(?:[-_ ]?(?:pro|ultra|lite|[st]))?(?![a-z\d])|小米手机|红米手机/i, 'phone' ],
+	[ /\b(?:vacuum|sweeper|roborock|dreame|narwal|roidmi|ecovacs|deebot|roomba)|扫地|扫拖|拖地/i, 'vacuum' ],
+	[ /\b(?:(?:de)?humidifier|air[-_ ]?purifier|purifier|deerma)|加湿|除湿|净化/i, 'humidifier' ],
+	[ /\b(?:(?:rice|ih|pressure)?[-_ ]?cooker|chunmi|oven(?![a-z])|microwave|kettle|air[-_ ]?fryer|steamer)|电饭|烤箱|微波|空气炸|压力锅|蒸箱|水壶/i, 'oven' ],
+	[ /\b(?:fridge|refrigerator|freezer)|冰箱/i, 'fridge' ],
+	[ /\b(?:washer|washing|dryer|dish[-_ ]?washer)|洗衣|烘干|洗碗/i, 'washer' ],
+	[ /\b(?:aircon|air[-_ ]?condition|ac[-_ ]?partner|dmaker|heater|fan(?![a-z]))|空调|风扇|取暖|暖风/i, 'aircon' ],
+	[ /\b(?:thermostat|blanket|thermometer|temp[-_ ]?sensor|heating[-_ ]?pad)|电热毯|温控|温湿度/i, 'thermostat' ],
+	[ /\b(?:xiaoai|soundbox|miaisoundbox|wifi[-_ ]?speaker|smart[-_ ]?speaker)|小爱|音箱/i, 'speaker' ],
+	[ /\b(?:mitv|mi[-_ ]?tv|mi[-_ ]?box|tv[-_ ]?box)(?![a-z])|电视|投影/i, 'tv' ],
+	[ /\b(?:plug(?![a-z])|socket|outlet|power[-_ ]?strip|cuco|wall[-_ ]?switch|smart[-_ ]?switch|switch[-_ ]?light|light[-_ ]?switch|(?:xiaomi|mi|aqara|lumi)[-_ ]?switch)|插座|插排|排插|开关/i, 'plug' ],
+	[ /\b(?:doorbell|door[-_ ]?lock|smart[-_ ]?lock|lock(?![a-z]))|门铃|门锁|猫眼/i, 'doorbell' ],
+	[ /摄像|监控/, 'camera' ],
+	[ /\b(?:light(?![a-z])|lamp(?![a-z])|yeelink|yeelight)|灯/i, 'iot' ]
+];
+
+/* the brands' other things (gateways, feeders, scales, sensors), after
+   the rules below so a brand's phone or camera keeps its own icon */
+var GUESS_CN_LAST = [
+	[ /\b(?:feeder|scale(?![a-z])|weight|gateway|hub(?![a-z])|curtain|mmgg|lumi|aqara|zhimi|chuangmi|viomi|qmi|xiaomi|mijia)|米家|网关|喂食|体重|窗帘|传感/i, 'iot' ]
+];
+
 var GUESS = [
 	[ /\b(print|printer|envy|officejet|deskjet|laserjet|pixma|ecotank|mfc-|hl-|brother|epson|canon)/i, 'printer' ],
 	[ /\b(iphone|pixel|galaxy|android|phone|redmi|oneplus|xperia|moto)/i, 'phone' ],
@@ -73,6 +102,8 @@ var GUESS = [
 	[ /\b(esp[-_]?\d|shelly|tasmota|sonoff|tuya|hue|plug|bulb|thermostat|sensor)/i, 'iot' ],
 	[ /\b(router|access point|\bap\b|openwrt|fritz|repeater|mesh)/i, 'router' ]
 ];
+
+var GUESS_ALL = GUESS_CN.concat(GUESS, GUESS_CN_LAST);
 
 function str(v) { return typeof v === 'string' ? v : ''; }
 
@@ -188,7 +219,7 @@ return baseclass.extend({
 
 	guessIcon: function(name) {
 		var n = str(name);
-		for (var i = 0; i < GUESS.length; i++) if (GUESS[i][0].test(n)) return GUESS[i][1];
+		for (var i = 0; i < GUESS_ALL.length; i++) if (GUESS_ALL[i][0].test(n)) return GUESS_ALL[i][1];
 		return null;
 	},
 

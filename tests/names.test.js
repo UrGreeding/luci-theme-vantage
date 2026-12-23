@@ -237,3 +237,25 @@ test('portMap: port sections only, a device name and a station\'s name, first wi
 	assert.equal(Object.keys(names.portMap(many)).length, names.PORT_MAX);
 	assert.equal(Object.keys(names.portMap(null)).length, 0);
 });
+
+test('guessIcon: Mi Home appliances by their default hostnames, English and Chinese names; others as before', () => {
+	const cases = [
+		[ 'dreame-vacuum-p2009_miio123456', 'vacuum' ], [ 'NarwalRobotics', 'vacuum' ], [ 'Vacuum', 'vacuum' ], [ '扫地机器人', 'vacuum' ],
+		[ 'zhimi-airpurifier-ma4_miio123456', 'humidifier' ], [ 'Air-Purifier', 'humidifier' ], [ 'deerma-humidifier-jsq', 'humidifier' ], [ '空气净化器', 'humidifier' ],
+		[ 'chunmi-cooker-normal2_miio123456', 'oven' ], [ 'Cooker', 'oven' ], [ '电饭煲', 'oven' ],
+		[ 'viomi-fridge-x1', 'fridge' ], [ 'Mi-Washer', 'washer' ], [ '洗衣机', 'washer' ],
+		[ 'dmaker-fan-p5_miio123456', 'aircon' ], [ 'Xiaomi-Heater', 'aircon' ], [ '空调伴侣', 'aircon' ],
+		[ 'Xiaomi-Blanket', 'thermostat' ], [ '电热毯', 'thermostat' ],
+		[ 'xiaomi-wifispeaker-lx06', 'speaker' ], [ '小爱音箱', 'speaker' ],
+		[ 'MiTV-4A', 'tv' ], [ '客厅电视', 'tv' ],
+		[ 'chuangmi-plug-m1_miio123456', 'plug' ], [ 'Switch-light', 'plug' ], [ 'Aqara-Switch', 'plug' ], [ '墙壁开关', 'plug' ],
+		[ 'Smart-Lock', 'doorbell' ], [ '智能门锁', 'doorbell' ], [ '门口摄像头', 'camera' ],
+		[ 'yeelink-light-color1_miio123456', 'iot' ], [ 'Mi-Feeder', 'iot' ], [ 'lumi-gateway-v3_miio123456', 'iot' ], [ 'Weight', 'iot' ],
+		[ 'Xiaomi-14', 'phone' ], [ 'Redmi-Note-9Pro', 'phone' ], [ 'Xiaomi-Pad-6', 'tablet' ],
+		/* as before */
+		[ 'Fanny-iPhone', 'phone' ], [ 'Nintendo Switch', 'console' ], [ 'Living-Room-TV', 'tv' ], [ 'HP-Envy', 'printer' ],
+		[ 'Block-Party', null ], [ 'Plaything', null ]
+	];
+	for (const [ name, icon ] of cases) assert.equal(names.guessIcon(name), icon, name);
+	for (const [ , icon ] of cases) if (icon) assert.ok(names.ICONS.includes(icon), icon);
+});
