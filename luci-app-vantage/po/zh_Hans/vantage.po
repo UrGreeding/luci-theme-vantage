@@ -599,6 +599,10 @@ msgstr ""
 msgid "Air conditioner"
 msgstr "空调"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Air purifier"
+msgstr "空气净化器"
+
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgid "Airtime"
 msgstr "空口时间"
@@ -635,6 +639,10 @@ msgstr "任意区域"
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/firewall.js
 msgid "Anything on the internet can reach that network. Remove the forwarding unless you mean it."
 msgstr "互联网上的任何主机都能访问该网络。除非有意如此，请删除此转发。"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Aquarium"
+msgstr "鱼缸"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Automatic"
@@ -773,6 +781,10 @@ msgid "Close"
 msgstr "关闭"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Clothes airer"
+msgstr "晾衣架"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgid "Collisions: %s"
 msgstr "冲突：%s"
@@ -847,6 +859,10 @@ msgstr "自启动以来的计数器"
 msgid "Country"
 msgstr "国家"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Curtains"
+msgstr "窗帘"
+
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/firewall.js
 msgid "Custom rule files are configured (%s); rules in them are not listed here."
 msgstr "已配置自定义规则文件（%s）；其中的规则不会在此列出。"
@@ -918,6 +934,10 @@ msgid "Disconnected %s; shown from the last sample."
 msgstr "断开于 %s；显示最后一次采样的数据。"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Dishwasher"
+msgstr "洗碗机"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Don't warn about its signal"
 msgstr "不对其信号发出警告"
 
@@ -925,6 +945,10 @@ msgstr "不对其信号发出警告"
 msgctxt "vantage"
 msgid "Done"
 msgstr "完成"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Door lock"
+msgstr "门锁"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
@@ -993,6 +1017,10 @@ msgstr "电子书阅读器"
 msgid "Edit"
 msgstr "编辑"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Electric blanket"
+msgstr "电热毯"
+
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/wifi.js
 msgid "Enhanced Open (OWE)"
 msgstr "增强开放 (OWE)"
@@ -1045,6 +1073,10 @@ msgstr "信号一般"
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/insight.js
 msgid "Fair signal %s; lower rates at range"
 msgstr "信号一般 %s；远距离速率较低"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Fan"
+msgstr "风扇"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
 msgid "Filter by name, address, SSID, port…"
@@ -1353,6 +1385,10 @@ msgstr ""
 msgid "Kernel panic"
 msgstr ""
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Kettle"
+msgstr "电水壶"
+
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/fmt.js
 msgctxt "vantage"
 msgid "KiB"
@@ -1361,6 +1397,10 @@ msgstr "KiB"
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
 msgid "Kind of client"
 msgstr "客户端类型"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Lamp"
+msgstr "台灯"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgctxt "vantage"
@@ -1963,6 +2003,10 @@ msgstr "已暂停"
 msgid "Paused while hidden"
 msgstr "页面隐藏时暂停"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Pet feeder"
+msgstr "宠物喂食器"
+
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/fmt.js
 msgid "PiB"
 msgstr "PiB"
@@ -2037,6 +2081,10 @@ msgid "Processes"
 msgstr "进程"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Projector"
+msgstr "投影仪"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Protocol"
 msgstr "协议"
 
@@ -2078,6 +2126,10 @@ msgstr "射频设置"
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgid "Radios"
 msgstr "射频"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Range hood"
+msgstr "油烟机"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
 msgid "Reachability not probed"
@@ -2147,6 +2199,10 @@ msgid "Reverse DNS of its address"
 msgstr "其地址的反向 DNS"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Rice cooker"
+msgstr "电饭煲"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Robot vacuum"
 msgstr "扫地机器人"
 
@@ -2173,6 +2229,10 @@ msgstr "卫星天线"
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Save"
 msgstr "保存"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Scale"
+msgstr "体重秤"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Security camera"
@@ -2289,6 +2349,10 @@ msgstr "未报告信号"
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Single-board computer"
 msgstr "单板计算机"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Smart home hub"
+msgstr "智能网关"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Smart plug"
@@ -2591,6 +2655,10 @@ msgstr "发往网络"
 msgid "Too many devices to list"
 msgstr "设备过多，无法列出"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Toothbrush"
+msgstr "电动牙刷"
+
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/grid.js
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgctxt "vantage"
@@ -2613,6 +2681,10 @@ msgstr "未被任何转发覆盖的互联网流量仍会到达你的其他网络
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
 msgid "Traffic to the internet goes through %s, a tunnel over this line"
 msgstr "去往互联网的流量经过 %s，一条在此线路上运行的隧道"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Treadmill"
+msgstr "跑步机"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Tunnel"
@@ -2882,6 +2954,14 @@ msgstr "洗衣机"
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/insight.js
 msgid "Watchdog"
 msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Water heater"
+msgstr "热水器"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Water purifier"
+msgstr "净水器"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/wifi.js
 msgid "Weak"

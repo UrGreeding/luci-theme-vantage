@@ -942,7 +942,7 @@ async function runSuite(driver, baseUrl) {
 					pressed: buttons().filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.title),
 					drawn: buttons().filter(b => b.getClientRects().length && b.querySelector('svg path')).length };
 			});
-			assert.deepEqual(result, { fits: true, pressed: [ '3D printer' ], drawn: 35 });
+			assert.deepEqual(result, { fits: true, pressed: [ '3D printer' ], drawn: 56 });
 			assert.deepEqual(page.consoleErrors, []);
 			assert.deepEqual(page.pageErrors, []);
 		} finally { await page.close(); }

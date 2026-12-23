@@ -240,21 +240,26 @@ test('portMap: port sections only, a device name and a station\'s name, first wi
 
 test('guessIcon: Mi Home appliances by their default hostnames, English and Chinese names; others as before', () => {
 	const cases = [
-		[ 'dreame-vacuum-p2009_miio123456', 'vacuum' ], [ 'NarwalRobotics', 'vacuum' ], [ 'Vacuum', 'vacuum' ], [ '扫地机器人', 'vacuum' ],
-		[ 'zhimi-airpurifier-ma4_miio123456', 'humidifier' ], [ 'Air-Purifier', 'humidifier' ], [ 'deerma-humidifier-jsq', 'humidifier' ], [ '空气净化器', 'humidifier' ],
-		[ 'chunmi-cooker-normal2_miio123456', 'oven' ], [ 'Cooker', 'oven' ], [ '电饭煲', 'oven' ],
+		[ 'dreame-vacuum-p2009_miio123456', 'vacuum' ], [ 'NarwalRobotics', 'vacuum' ], [ 'Vacuum', 'vacuum' ], [ '扫地机器人', 'vacuum' ], [ '云鲸j1', 'vacuum' ],
+		[ 'zhimi-airpurifier-ma4_miio123456', 'purifier' ], [ 'Air-Purifier', 'purifier' ], [ 'Airpurifier-s2', 'purifier' ], [ '空气净化器', 'purifier' ],
+		[ 'deerma-humidifier-jsq', 'humidifier' ], [ '加湿器', 'humidifier' ],
+		[ 'chunmi-cooker-normal2_miio123456', 'cooker' ], [ 'Cooker', 'cooker' ], [ '小米电饭煲S1', 'cooker' ], [ 'Mi-Oven', 'oven' ], [ '微波炉', 'oven' ],
 		[ 'viomi-fridge-x1', 'fridge' ], [ 'Mi-Washer', 'washer' ], [ '洗衣机', 'washer' ],
-		[ 'dmaker-fan-p5_miio123456', 'aircon' ], [ 'Xiaomi-Heater', 'aircon' ], [ '空调伴侣', 'aircon' ],
-		[ 'Xiaomi-Blanket', 'thermostat' ], [ '电热毯', 'thermostat' ],
+		[ 'dmaker-fan-p5_miio123456', 'fan' ], [ '落地风扇', 'fan' ], [ 'Xiaomi-Heater', 'aircon' ], [ '空调伴侣', 'aircon' ],
+		[ 'Xiaomi-Blanket', 'blanket' ], [ '电热毯', 'blanket' ], [ '温湿度计', 'thermostat' ],
 		[ 'xiaomi-wifispeaker-lx06', 'speaker' ], [ '小爱音箱', 'speaker' ],
 		[ 'MiTV-4A', 'tv' ], [ '客厅电视', 'tv' ],
-		[ 'chuangmi-plug-m1_miio123456', 'plug' ], [ 'Switch-light', 'plug' ], [ 'Aqara-Switch', 'plug' ], [ '墙壁开关', 'plug' ],
-		[ 'Smart-Lock', 'doorbell' ], [ '智能门锁', 'doorbell' ], [ '门口摄像头', 'camera' ],
-		[ 'yeelink-light-color1_miio123456', 'iot' ], [ 'Mi-Feeder', 'iot' ], [ 'lumi-gateway-v3_miio123456', 'iot' ], [ 'Weight', 'iot' ],
+		[ 'chuangmi-plug-m1_miio123456', 'plug' ], [ 'Switch-light', 'plug' ], [ 'Aqara-Switch', 'plug' ], [ '墙壁开关', 'plug' ], [ '灯的插座', 'plug' ],
+		[ 'Smart-Lock', 'doorlock' ], [ '智能门锁', 'doorlock' ], [ '可视门铃', 'doorbell' ], [ '门口摄像头', 'camera' ],
+		[ 'yeelink-light-color1_miio123456', 'lamp' ], [ '台灯', 'lamp' ], [ 'Mi-Feeder', 'feeder' ], [ '小米自动喂食器', 'feeder' ], [ 'lumi-gateway-v3_miio123456', 'gateway' ], [ 'Hue-Bridge', 'gateway' ], [ 'Weight', 'scale' ], [ '体脂秤', 'scale' ],
+		[ '电水壶', 'kettle' ], [ 'Water-Purifier', 'waterpurifier' ], [ '净水器', 'waterpurifier' ], [ '油烟机', 'rangehood' ], [ '洗碗机', 'dishwasher' ],
+		[ '热水器', 'waterheater' ], [ '投影仪', 'projector' ], [ '宠物饮水器', 'aquarium' ], [ '鱼缸', 'aquarium' ], [ '窗帘电机', 'curtain' ],
+		[ '晾衣架', 'airer' ], [ '电动牙刷', 'toothbrush' ], [ 'KingSmith-WalkingPad', 'treadmill' ], [ '人体传感器', 'sensor' ], [ '门窗传感器', 'sensor' ],
+		[ 'lumi-sensor_ht', 'sensor' ], [ 'zhimi-unknown_miio1', 'iot' ],
 		[ 'Xiaomi-14', 'phone' ], [ 'Redmi-Note-9Pro', 'phone' ], [ 'Xiaomi-Pad-6', 'tablet' ],
 		/* as before */
 		[ 'Fanny-iPhone', 'phone' ], [ 'Nintendo Switch', 'console' ], [ 'Living-Room-TV', 'tv' ], [ 'HP-Envy', 'printer' ],
-		[ 'Block-Party', null ], [ 'Plaything', null ]
+		[ 'Block-Party', null ], [ 'Plaything', null ], [ 'Bridget-iPad', 'tablet' ], [ 'Hubert-Laptop', 'laptop' ]
 	];
 	for (const [ name, icon ] of cases) assert.equal(names.guessIcon(name), icon, name);
 	for (const [ , icon ] of cases) if (icon) assert.ok(names.ICONS.includes(icon), icon);

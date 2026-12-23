@@ -599,7 +599,14 @@ var METHODS = {
 			dish: _('Satellite dish'), cctv: _('Security camera'), doorbell: _('Video doorbell'),
 			plug: _('Smart plug'), thermostat: _('Thermostat'), aircon: _('Air conditioner'),
 			washer: _('Washing machine'), solar: _('Solar panel'), car: _('Car'),
-			headphones: _('Headphones'), ereader: _('E-reader')
+			headphones: _('Headphones'), ereader: _('E-reader'),
+			cooker: _('Rice cooker'), purifier: _('Air purifier'), blanket: _('Electric blanket'),
+			feeder: _('Pet feeder'), lamp: _('Lamp'), fan: _('Fan'),
+			kettle: _('Kettle'), waterpurifier: _('Water purifier'), rangehood: _('Range hood'),
+			dishwasher: _('Dishwasher'), waterheater: _('Water heater'), projector: _('Projector'),
+			doorlock: _('Door lock'), aquarium: _('Aquarium'), curtain: _('Curtains'),
+			airer: _('Clothes airer'), toothbrush: _('Toothbrush'), scale: _('Scale'),
+			treadmill: _('Treadmill'), gateway: _('Smart home hub'), sensor: _('Sensor')
 		};
 		var iconName = E('span', { 'class': 'vt-icon-name' });
 		function showIcon(id) {

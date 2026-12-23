@@ -53,7 +53,9 @@ const NAME_MAX_UNITS = NAME_MAX * 8;
 const MAX_ALIASES = 512;
 const ICONS = [ 'phone', 'laptop', 'tablet', 'desktop', 'tv', 'speaker', 'printer', 'camera', 'console', 'watch', 'iot', 'router', 'device',
 	'nas', 'vacuum', 'humidifier', 'printer3d', 'mediaserver', 'homeassistant', 'fridge', 'oven',
-	'netswitch', 'server', 'sbc', 'dish', 'cctv', 'doorbell', 'plug', 'thermostat', 'aircon', 'washer', 'solar', 'car', 'headphones', 'ereader' ];
+	'netswitch', 'server', 'sbc', 'dish', 'cctv', 'doorbell', 'plug', 'thermostat', 'aircon', 'washer', 'solar', 'car', 'headphones', 'ereader',
+	'cooker', 'purifier', 'blanket', 'feeder', 'lamp', 'fan', 'kettle', 'waterpurifier', 'rangehood', 'dishwasher', 'waterheater',
+	'projector', 'doorlock', 'aquarium', 'curtain', 'airer', 'toothbrush', 'scale', 'treadmill', 'gateway', 'sensor' ];
 const THERMAL = '/sys/class/thermal';
 const MAX_ZONES = 16;
 const PSTORE = '/sys/fs/pstore';

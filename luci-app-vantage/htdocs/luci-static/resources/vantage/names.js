@@ -54,7 +54,9 @@ var SOURCES = {
 /* device icons the user can pick; also guessed from names */
 var ICONS = [ 'phone', 'laptop', 'tablet', 'desktop', 'tv', 'speaker', 'printer', 'camera', 'console', 'watch', 'iot', 'router', 'device',
 	'nas', 'vacuum', 'humidifier', 'printer3d', 'mediaserver', 'homeassistant', 'fridge', 'oven',
-	'netswitch', 'server', 'sbc', 'dish', 'cctv', 'doorbell', 'plug', 'thermostat', 'aircon', 'washer', 'solar', 'car', 'headphones', 'ereader' ];
+	'netswitch', 'server', 'sbc', 'dish', 'cctv', 'doorbell', 'plug', 'thermostat', 'aircon', 'washer', 'solar', 'car', 'headphones', 'ereader',
+	'cooker', 'purifier', 'blanket', 'feeder', 'lamp', 'fan', 'kettle', 'waterpurifier', 'rangehood', 'dishwasher', 'waterheater',
+	'projector', 'doorlock', 'aquarium', 'curtain', 'airer', 'toothbrush', 'scale', 'treadmill', 'gateway', 'sensor' ];
 
 /* a port's: an access point's, which draws its box as a paired one's, or a station's */
 var PORT_ICONS = [ 'ap' ].concat(ICONS);
@@ -67,25 +69,45 @@ var PORT_ICONS = [ 'ap' ].concat(ICONS);
 var GUESS_CN = [
 	[ /\b(?:xiaomi|mi|redmi)[-_ ]?pad(?![a-z])|小米平板/i, 'tablet' ],
 	[ /\b(?:xiaomi|mi)[-_ ]?\d{1,2}(?:[-_ ]?(?:pro|ultra|lite|[st]))?(?![a-z\d])|小米手机|红米手机/i, 'phone' ],
-	[ /\b(?:vacuum|sweeper|roborock|dreame|narwal|roidmi|ecovacs|deebot|roomba)|扫地|扫拖|拖地/i, 'vacuum' ],
-	[ /\b(?:(?:de)?humidifier|air[-_ ]?purifier|purifier|deerma)|加湿|除湿|净化/i, 'humidifier' ],
-	[ /\b(?:(?:rice|ih|pressure)?[-_ ]?cooker|chunmi|oven(?![a-z])|microwave|kettle|air[-_ ]?fryer|steamer)|电饭|烤箱|微波|空气炸|压力锅|蒸箱|水壶/i, 'oven' ],
+	[ /\b(?:vacuum|sweeper|roborock|dreame|narwal|roidmi|ecovacs|deebot|roomba)|扫地|扫拖|拖地|云鲸|追觅|科沃斯/i, 'vacuum' ],
+	[ /\bwater[-_ ]?(?:purifier|filter)|净水|饮水机/i, 'waterpurifier' ],
+	[ /\b(?:air[-_ ]?purifier|purifier)|净化/i, 'purifier' ],
+	[ /\b(?:(?:de)?humidifier|deerma)|加湿|除湿/i, 'humidifier' ],
+	[ /\b(?:(?:rice|ih|pressure)?[-_ ]?cooker|chunmi)|电饭|压力锅/i, 'cooker' ],
+	[ /\bkettle|水壶|烧水|养生壶/i, 'kettle' ],
+	[ /\b(?:range[-_ ]?hood|cooker[-_ ]?hood|hood(?![a-z]))|油烟机|烟机/i, 'rangehood' ],
+	[ /\b(?:oven(?![a-z])|microwave|air[-_ ]?fryer|steamer)|烤箱|微波|空气炸|蒸箱/i, 'oven' ],
 	[ /\b(?:fridge|refrigerator|freezer)|冰箱/i, 'fridge' ],
-	[ /\b(?:washer|washing|dryer|dish[-_ ]?washer)|洗衣|烘干|洗碗/i, 'washer' ],
-	[ /\b(?:aircon|air[-_ ]?condition|ac[-_ ]?partner|dmaker|heater|fan(?![a-z]))|空调|风扇|取暖|暖风/i, 'aircon' ],
-	[ /\b(?:thermostat|blanket|thermometer|temp[-_ ]?sensor|heating[-_ ]?pad)|电热毯|温控|温湿度/i, 'thermostat' ],
+	[ /\bdish[-_ ]?washer|洗碗/i, 'dishwasher' ],
+	[ /\b(?:washer|washing|dryer)|洗衣|烘干/i, 'washer' ],
+	[ /\b(?:water[-_ ]?heater|boiler)|热水器/i, 'waterheater' ],
+	[ /\b(?:fan(?![a-z])|dmaker)|风扇/i, 'fan' ],
+	[ /\b(?:aircon|air[-_ ]?condition|ac[-_ ]?partner|heater)|空调|取暖|暖风/i, 'aircon' ],
+	[ /\b(?:blanket|heating[-_ ]?pad)|电热毯|电热垫/i, 'blanket' ],
+	[ /\b(?:thermostat|thermometer|temp[-_ ]?sensor)|温控|温湿度/i, 'thermostat' ],
 	[ /\b(?:xiaoai|soundbox|miaisoundbox|wifi[-_ ]?speaker|smart[-_ ]?speaker)|小爱|音箱/i, 'speaker' ],
-	[ /\b(?:mitv|mi[-_ ]?tv|mi[-_ ]?box|tv[-_ ]?box)(?![a-z])|电视|投影/i, 'tv' ],
+	[ /\bprojector|投影/i, 'projector' ],
+	[ /\b(?:mitv|mi[-_ ]?tv|mi[-_ ]?box|tv[-_ ]?box)(?![a-z])|电视|机顶盒/i, 'tv' ],
 	[ /\b(?:plug(?![a-z])|socket|outlet|power[-_ ]?strip|cuco|wall[-_ ]?switch|smart[-_ ]?switch|switch[-_ ]?light|light[-_ ]?switch|(?:xiaomi|mi|aqara|lumi)[-_ ]?switch)|插座|插排|排插|开关/i, 'plug' ],
-	[ /\b(?:doorbell|door[-_ ]?lock|smart[-_ ]?lock|lock(?![a-z]))|门铃|门锁|猫眼/i, 'doorbell' ],
+	[ /\b(?:door[-_ ]?lock|smart[-_ ]?lock|lock(?![a-z]))|门锁|智能锁/i, 'doorlock' ],
+	[ /\bdoorbell|门铃|猫眼/i, 'doorbell' ],
 	[ /摄像|监控/, 'camera' ],
-	[ /\b(?:light(?![a-z])|lamp(?![a-z])|yeelink|yeelight)|灯/i, 'iot' ]
+	[ /\b(?:pet[-_ ]?)?feeder|\bmmgg|喂食|猫粮|狗粮/i, 'feeder' ],
+	[ /\b(?:pet[-_ ]?fountain|aquarium|fish[-_ ]?tank)|饮水器|鱼缸|水族/i, 'aquarium' ],
+	[ /\bcurtain|窗帘/i, 'curtain' ],
+	[ /\b(?:clothes[-_ ]?(?:dryer|rack|hanger)|airer)|晾衣/i, 'airer' ],
+	[ /\b(?:toothbrush|soocas|oclean)|牙刷|冲牙/i, 'toothbrush' ],
+	[ /\b(?:scale(?![a-z])|weight|body[-_ ]?fat)|体重|体脂/i, 'scale' ],
+	[ /\b(?:treadmill|walking[-_ ]?pad|kingsmith)|跑步机|走步机/i, 'treadmill' ],
+	[ /\b(?:gateway|hub(?![a-z])|bridge(?![a-z]))|网关|中枢/i, 'gateway' ],
+	[ /\b(?:sensor|motion|presence)|传感|人体|门窗|水浸|烟雾/i, 'sensor' ],
+	[ /\b(?:light(?![a-z])|lamp(?![a-z])|yeelink|yeelight)|灯/i, 'lamp' ]
 ];
 
 /* the brands' other things (gateways, feeders, scales, sensors), after
    the rules below so a brand's phone or camera keeps its own icon */
 var GUESS_CN_LAST = [
-	[ /\b(?:feeder|scale(?![a-z])|weight|gateway|hub(?![a-z])|curtain|mmgg|lumi|aqara|zhimi|chuangmi|viomi|qmi|xiaomi|mijia)|米家|网关|喂食|体重|窗帘|传感/i, 'iot' ]
+	[ /\b(?:lumi|aqara|zhimi|chuangmi|viomi|qmi|xiaomi|mijia)|米家/i, 'iot' ]
 ];
 
 var GUESS = [

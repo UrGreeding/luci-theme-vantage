@@ -5211,7 +5211,9 @@ test('a port\'s name (#196): the form a device\'s name has, with an access point
 		assert.deepEqual(picks.map(b => b.getAttribute('aria-label')), [
 			'ap', 'phone', 'laptop', 'tablet', 'desktop', 'tv', 'speaker', 'printer', 'camera', 'console', 'watch', 'iot', 'router', 'device',
 			'NAS', 'Robot vacuum', 'Humidifier', '3D printer', 'Media server', 'Home Assistant', 'Refrigerator', 'Oven',
-			'Network switch', 'Rack server', 'Single-board computer', 'Satellite dish', 'Security camera', 'Video doorbell', 'Smart plug', 'Thermostat', 'Air conditioner', 'Washing machine', 'Solar panel', 'Car', 'Headphones', 'E-reader'
+			'Network switch', 'Rack server', 'Single-board computer', 'Satellite dish', 'Security camera', 'Video doorbell', 'Smart plug', 'Thermostat', 'Air conditioner', 'Washing machine', 'Solar panel', 'Car', 'Headphones', 'E-reader',
+			'Rice cooker', 'Air purifier', 'Electric blanket', 'Pet feeder', 'Lamp', 'Fan', 'Kettle', 'Water purifier', 'Range hood', 'Dishwasher', 'Water heater',
+			'Projector', 'Door lock', 'Aquarium', 'Curtains', 'Clothes airer', 'Toothbrush', 'Scale', 'Treadmill', 'Smart home hub', 'Sensor'
 		]);
 		assert.ok(picks.every(b => b.getAttribute('title') === b.getAttribute('aria-label')));
 		assert.deepEqual(picks.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.getAttribute('aria-label')), [ 'ap' ], 'the stored icon is the pressed one');
