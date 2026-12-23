@@ -34,6 +34,103 @@ var reducedMotion = kit.reducedMotion;
 var sens = kit.sens;
 var sensFmt = kit.sensFmt;
 
+/* On a phone the drawer is a bottom sheet: it follows a finger pulled down
+   and closes on a downward fling; let go standing still and it springs
+   back. The pull may start anywhere in it: on what scrolls, once that is
+   at its top. Until a touch shows its direction only a move that could be
+   that pull is held (Safari gives a touch that loses its first move no
+   scroll at all); range sliders and sideways scrollers keep their own.
+   Paints once a frame, on the drawer and its backdrop only. */
+function swipeToClose(o) {
+	var sheet = o.sheet, arm = null, g = null, fr = 0;
+	var own = function(t) {
+		var h = null, x, s;
+		for (x = t; x && x !== sheet; x = x.parentElement) {
+			if (x.matches('input[type="range"]')) return 'no';
+			s = window.getComputedStyle(x);
+			if (x.tagName === 'TEXTAREA' && x.scrollHeight > x.clientHeight + 1) return 'no';
+			if (!h && /(auto|scroll)/.test(s.overflowX) && x.scrollWidth > x.clientWidth + 1) h = x;
+			if (/(auto|scroll)/.test(s.overflowY) && x.scrollHeight > x.clientHeight + 1) return { v: x, h: h };
+		}
+		return { v: null, h: h };
+	};
+	var atTop = function(sc) { return !sc || sc.scrollTop <= 0; };
+	var paint = function() {
+		fr = 0;
+		if (!g) return;
+		var shown = g.dy >= 0 ? g.dy : -Math.min(20, Math.sqrt(-g.dy) * 2);
+		sheet.style.transform = shown ? 'translateY(' + shown.toFixed(1) + 'px)' : '';
+		if (g.back) g.back.style.opacity = (1 - Math.max(0, Math.min(1, g.dy / g.gap))).toFixed(3);
+	};
+	var begin = function(y) {
+		if (sheet.getAnimations) sheet.getAnimations().forEach(function(a) { try { a.finish(); } catch (e) {} });
+		var back = o.back();
+		g = { y0: y, dy: 0, pts: [ [ performance.now(), y ] ], back: back,
+			gap: Math.max(1, window.innerHeight - sheet.getBoundingClientRect().top) };
+		sheet.style.transition = 'none';
+		if (back) back.style.transition = 'none';
+	};
+	var moveTo = function(y) {
+		var t = performance.now();
+		g.dy = y - g.y0;
+		g.pts.push([ t, y ]);
+		while (g.pts.length > 2 && t - g.pts[0][0] > 100) g.pts.shift();
+		if (!fr) fr = window.requestAnimationFrame(paint);
+	};
+	var tidy = function(back) {
+		sheet.style.transition = sheet.style.transform = '';
+		if (back) back.style.transition = back.style.opacity = '';
+	};
+	var end = function() {
+		if (fr) { window.cancelAnimationFrame(fr); paint(); }
+		var dy = g.dy, pts = g.pts, back = g.back, gap = g.gap;
+		g = null;
+		var a = pts[0], b = pts[pts.length - 1];
+		/* the last tenth of a second; standing still before letting go is 0 */
+		var v = performance.now() - b[0] > 80 || b[0] - a[0] <= 0 ? 0 : (b[1] - a[1]) / (b[0] - a[0]);
+		if (dy > 20 && v > 0.4) {
+			var ms = Math.round(Math.max(160, Math.min(320, (gap - dy) / v)));
+			sheet.style.transition = 'transform ' + ms.toFixed(0) + 'ms cubic-bezier(.2,.7,.3,1)';
+			sheet.style.transform = 'translateY(' + gap.toFixed(1) + 'px)';
+			if (back) { back.style.transition = 'opacity ' + ms.toFixed(0) + 'ms linear'; back.style.opacity = '0'; }
+			window.setTimeout(function() { o.close(); tidy(back); }, ms);
+		}
+		else {
+			sheet.style.transition = 'transform .5s cubic-bezier(.25,1.2,.4,1)';
+			sheet.style.transform = '';
+			if (back) { back.style.transition = 'opacity .3s ease'; back.style.opacity = ''; }
+			window.setTimeout(function() { if (!g) tidy(back); }, 500);
+		}
+	};
+	sheet.addEventListener('touchstart', function(ev) {
+		arm = null;
+		if (g || ev.touches.length > 1 || !o.active()) return;
+		var sc = own(ev.target);
+		if (sc === 'no') return;
+		arm = { sc: sc.v, hs: sc.h, x: ev.touches[0].clientX, y: ev.touches[0].clientY };
+	}, { passive: true });
+	sheet.addEventListener('touchmove', function(ev) {
+		var p = ev.touches[0];
+		if (g) { if (ev.cancelable) ev.preventDefault(); moveTo(p.clientY); return; }
+		if (!arm || ev.touches.length > 1) return;
+		var dx = p.clientX - arm.x, dy = p.clientY - arm.y;
+		if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(dx) * 0.5) {
+			if (arm.hs) { if (Math.abs(dx) >= 8 && Math.abs(dx) > Math.abs(dy)) arm = null; return; }
+			if (ev.cancelable && dy > 0 && atTop(arm.sc)) ev.preventDefault();
+			return;
+		}
+		if (dy > 0 && atTop(arm.sc)) {
+			if (ev.cancelable) ev.preventDefault();
+			begin(arm.y + 8);
+			moveTo(p.clientY);
+		}
+		else arm = null;
+	}, { passive: false });
+	var done = function() { if (g) end(); arm = null; };
+	sheet.addEventListener('touchend', done);
+	sheet.addEventListener('touchcancel', done);
+}
+
 var METHODS = {
 	/* ----------------------------------------------------------- drawer */
 
@@ -51,6 +148,13 @@ var METHODS = {
 			el.drawerSay
 		]);
 		el.drawerBack = E('div', { 'class': 'vt-drawer-back', 'hidden': 'hidden', 'click': function() { self.closeDrawer(); } });
+		var phone = window.matchMedia('(max-width: 720px)');
+		swipeToClose({
+			sheet: el.drawer,
+			back: function() { return el.drawerBack; },
+			active: function() { return !!self.ui.drawer && phone.matches; },
+			close: function() { self.closeDrawer(); }
+		});
 		return E('div', { 'class': 'vt-drawer-layer' }, [ el.drawerBack, el.drawer ]);
 	},
 

@@ -1037,6 +1037,111 @@ async function runSuite(driver, baseUrl) {
 		} finally { await page.close(); }
 	});
 
+	await run('sheets on a phone: pulled down they follow the finger, a fling closes them, standing still springs back', async () => {
+		const page = await driver.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true });
+		try {
+			await page.goto(baseUrl + '/?scenario=router');
+			await waitReady(page);
+			/* the theme's menu sheet: its helper, taken out of menu-vantage.js */
+			const shell = fs.readFileSync(path.join(__dirname, '..', '..', 'luci-theme-vantage/htdocs/luci-static/resources/menu-vantage.js'), 'utf8');
+			const fn = /\nfunction swipeToClose\(o\) \{\n[\s\S]*?\n\}\n/.exec(shell);
+			assert.ok(fn, 'menu-vantage.js has swipeToClose()');
+			const got = await page.evaluate(async src => {
+				const sleep = ms => new Promise(r => setTimeout(r, ms));
+				const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+				const touch = (el, type, x, y) => {
+					const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+					const ev = new TouchEvent(type, { touches: type === 'touchend' ? [] : [ t ], targetTouches: type === 'touchend' ? [] : [ t ],
+						changedTouches: [ t ], bubbles: true, cancelable: true, composed: true });
+					return !el.dispatchEvent(ev);
+				};
+				/* a finger from the middle of el down through ys (each 16 ms
+				   apart), then held still for `hold` ms before letting go;
+				   reports whether the first move was held and the sheet's
+				   transform while the finger was down */
+				const pull = async (el, sheet, ys, hold) => {
+					const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + Math.min(r.height / 2, 30);
+					touch(el, 'touchstart', x, y);
+					const first = touch(el, 'touchmove', x, y + ys[0]);
+					for (const dy of ys.slice(1)) { await sleep(16); touch(el, 'touchmove', x, y + dy); }
+					await frame();
+					const during = sheet.style.transform;
+					if (hold) await sleep(hold);
+					touch(el, 'touchend', x, y + ys[ys.length - 1]);
+					return { first, during };
+				};
+				const fling = [ 10, 40, 90, 150 ], slow = [ 10, 40, 90, 150 ];
+				const v = window.__vantageView, out = {};
+
+				const drawer = document.querySelector('.vt-drawer'), back = document.querySelector('.vt-drawer-back');
+				const head = document.querySelector('.vt-drawer-head'), body = document.querySelector('.vt-drawer-body');
+				const open = async () => { v.openDrawer('client', v.m.clients[0].mac); await frame(); await sleep(300); };
+				const isOpen = () => !!v.ui.drawer && !drawer.hidden;
+
+				await open();
+				const held = await pull(head, drawer, slow, 200);
+				await sleep(600);
+				out.drawerHeld = { first: held.first, follows: /translateY\(1[0-9]{2}(\.\d+)?px\)/.test(held.during), open: isOpen(), back: drawer.style.transform };
+
+				const flung = await pull(head, drawer, fling, 0);
+				await sleep(400);
+				out.drawerFlung = { open: isOpen(), backOpacity: back.style.opacity, transform: drawer.style.transform };
+				for (let i = 0; i < 50 && !drawer.hidden; i++) await sleep(20);
+				out.drawerHidden = drawer.hidden;
+
+				/* from the body: at the top it pulls the drawer, scrolled down it scrolls */
+				await open();
+				const tall = document.createElement('div');
+				tall.style.height = '3000px';
+				body.appendChild(tall);
+				body.scrollTop = 300;
+				await frame();
+				const scrolled = await pull(tall, drawer, fling, 0);
+				await sleep(400);
+				out.bodyScrolled = { first: scrolled.first, open: isOpen() };
+				const up = await pull(tall, drawer, [ -10, -40, -90 ], 0);
+				await sleep(400);
+				out.bodyUp = { first: up.first, open: isOpen() };
+				body.scrollTop = 0;
+				await frame();
+				const fromTop = await pull(tall, drawer, fling, 0);
+				await sleep(400);
+				out.bodyTop = { first: fromTop.first, open: isOpen() };
+				tall.remove();
+
+				/* the theme's menu sheet, on a stand-in */
+				(0, eval)(src + '\nwindow.__swipe = swipeToClose;');
+				const scrim = document.createElement('div');
+				scrim.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:280';
+				const sheet = document.createElement('div');
+				sheet.style.cssText = 'position:fixed;left:0;right:0;bottom:56px;height:300px;overflow:auto;background:#fff;z-index:290';
+				sheet.appendChild(document.createElement('div')).style.height = '1000px';
+				document.body.append(scrim, sheet);
+				let closed = 0;
+				window.__swipe({ sheet, back: () => scrim, active: () => !sheet.hidden, close: () => { closed++; sheet.hidden = scrim.hidden = true; } });
+				const sHeld = await pull(sheet.firstChild, sheet, slow, 200);
+				await sleep(600);
+				out.menuHeld = { follows: /translateY\(1[0-9]{2}(\.\d+)?px\)/.test(sHeld.during), closed, transform: sheet.style.transform };
+				await pull(sheet.firstChild, sheet, fling, 0);
+				await sleep(400);
+				out.menuFlung = { closed, hidden: sheet.hidden, transform: sheet.style.transform, scrim: scrim.style.opacity };
+				sheet.remove(); scrim.remove();
+				return out;
+			}, fn[0]);
+			assert.deepEqual(got, {
+				drawerHeld: { first: true, follows: true, open: true, back: '' },
+				drawerFlung: { open: false, backOpacity: '', transform: '' },
+				drawerHidden: true,
+				bodyScrolled: { first: false, open: true },
+				bodyUp: { first: false, open: true },
+				bodyTop: { first: true, open: false },
+				menuHeld: { follows: true, closed: 0, transform: '' },
+				menuFlung: { closed: 1, hidden: true, transform: '', scrim: '' }
+			});
+			assert.deepEqual(page.pageErrors, []);
+		} finally { await page.close(); }
+	});
+
 	await run('paired AP: observed link and delivery counters survive a poll on a phone', async () => {
 		const page = await driver.newPage({ viewport: { width: 320, height: 800 } });
 		try {

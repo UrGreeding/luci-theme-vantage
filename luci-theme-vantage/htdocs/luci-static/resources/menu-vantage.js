@@ -1353,6 +1353,106 @@ function setupDialogLock() {
 	}, { capture: true, passive: false });
 }
 
+/* A bottom sheet on a phone follows a finger pulled down and closes on a
+   downward fling; let go standing still and it springs back. The pull may
+   start anywhere in the sheet: on what scrolls, once it is at its top.
+   Until a touch shows its direction only a move that could be that pull is
+   held (Safari gives a touch that loses its first move no scroll at all);
+   range sliders and sideways scrollers keep their own. Paints once a frame,
+   on the sheet and its scrim only. */
+function swipeToClose(o) {
+	const sheet = o.sheet;
+	let arm = null, g = null, fr = 0;
+	const own = t => {
+		let h = null;
+		for (let x = t; x && x !== sheet; x = x.parentElement) {
+			if (x.matches('input[type="range"]')) return 'no';
+			const s = getComputedStyle(x);
+			if (x.tagName === 'TEXTAREA' && x.scrollHeight > x.clientHeight + 1) return 'no';
+			if (!h && /(auto|scroll)/.test(s.overflowX) && x.scrollWidth > x.clientWidth + 1) h = x;
+			if (/(auto|scroll)/.test(s.overflowY) && x.scrollHeight > x.clientHeight + 1) return { v: x, h };
+		}
+		const s = getComputedStyle(sheet);
+		return { v: /(auto|scroll)/.test(s.overflowY) && sheet.scrollHeight > sheet.clientHeight + 1 ? sheet : null, h };
+	};
+	const atTop = sc => !sc || sc.scrollTop <= 0;
+	const paint = () => {
+		fr = 0;
+		if (!g) return;
+		const shown = g.dy >= 0 ? g.dy : -Math.min(20, Math.sqrt(-g.dy) * 2);
+		sheet.style.transform = shown ? 'translateY(' + shown.toFixed(1) + 'px)' : '';
+		if (g.back) g.back.style.opacity = (1 - Math.max(0, Math.min(1, g.dy / g.gap))).toFixed(3);
+	};
+	const begin = y => {
+		if (sheet.getAnimations) sheet.getAnimations().forEach(a => { try { a.finish(); } catch (e) {} });
+		const back = o.back();
+		g = { y0: y, dy: 0, pts: [ [ performance.now(), y ] ], back,
+			gap: Math.max(1, window.innerHeight - sheet.getBoundingClientRect().top) };
+		sheet.style.transition = 'none';
+		if (back) back.style.transition = 'none';
+	};
+	const moveTo = y => {
+		const t = performance.now();
+		g.dy = y - g.y0;
+		g.pts.push([ t, y ]);
+		while (g.pts.length > 2 && t - g.pts[0][0] > 100) g.pts.shift();
+		if (!fr) fr = requestAnimationFrame(paint);
+	};
+	const tidy = back => {
+		sheet.style.transition = sheet.style.transform = '';
+		if (back) back.style.transition = back.style.opacity = '';
+	};
+	const end = () => {
+		if (fr) { cancelAnimationFrame(fr); paint(); }
+		const { dy, pts, back, gap } = g;
+		g = null;
+		const [ t0, y0 ] = pts[0], [ t1, y1 ] = pts[pts.length - 1];
+		/* the last tenth of a second; standing still before letting go is 0 */
+		const v = performance.now() - t1 > 80 || t1 - t0 <= 0 ? 0 : (y1 - y0) / (t1 - t0);
+		if (dy > 20 && v > 0.4) {
+			const ms = Math.round(Math.max(160, Math.min(320, (gap - dy) / v)));
+			sheet.style.transition = 'transform ' + ms.toFixed(0) + 'ms cubic-bezier(.2,.7,.3,1)';
+			sheet.style.transform = 'translateY(' + gap.toFixed(1) + 'px)';
+			if (back) { back.style.transition = 'opacity ' + ms.toFixed(0) + 'ms linear'; back.style.opacity = '0'; }
+			setTimeout(() => { o.close(); tidy(back); }, ms);
+		}
+		else {
+			sheet.style.transition = 'transform .5s cubic-bezier(.25,1.2,.4,1)';
+			sheet.style.transform = '';
+			if (back) { back.style.transition = 'opacity .3s ease'; back.style.opacity = ''; }
+			setTimeout(() => { if (!g) tidy(back); }, 500);
+		}
+	};
+	sheet.addEventListener('touchstart', ev => {
+		arm = null;
+		if (g || ev.touches.length > 1 || !o.active()) return;
+		const sc = own(ev.target);
+		if (sc === 'no') return;
+		arm = { sc: sc.v, hs: sc.h, x: ev.touches[0].clientX, y: ev.touches[0].clientY };
+	}, { passive: true });
+	sheet.addEventListener('touchmove', ev => {
+		const p = ev.touches[0];
+		if (g) { if (ev.cancelable) ev.preventDefault(); moveTo(p.clientY); return; }
+		if (!arm || ev.touches.length > 1) return;
+		const dx = p.clientX - arm.x, dy = p.clientY - arm.y;
+		if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(dx) * 0.5) {
+			if (arm.hs) { if (Math.abs(dx) >= 8 && Math.abs(dx) > Math.abs(dy)) arm = null; return; }
+			if (ev.cancelable && dy > 0 && atTop(arm.sc)) ev.preventDefault();
+			return;
+		}
+		if (dy > 0 && atTop(arm.sc)) {
+			if (ev.cancelable) ev.preventDefault();
+			begin(arm.y + 8);
+			moveTo(p.clientY);
+		}
+		else arm = null;
+	}, { passive: false });
+	const done = () => { if (g) end(); arm = null; };
+	sheet.addEventListener('touchend', done);
+	sheet.addEventListener('touchcancel', done);
+	return true;
+}
+
 return baseclass.extend({
 	__init__() {
 		this.root = document.documentElement;
@@ -1894,6 +1994,12 @@ return baseclass.extend({
 
 		this.fly = fly;
 		this.scrim = document.getElementById('vt-scrim');
+		if (!this.flySwipe) this.flySwipe = swipeToClose({
+			sheet: fly,
+			back: () => this.scrim,
+			active: () => this.mqMobile.matches && !fly.hidden,
+			close: () => this.closeFlyout(false)
+		});
 		list.textContent = '';
 		this.granted = new Map();
 		for (const cat of this.cats) for (const p of cat.pages) {
