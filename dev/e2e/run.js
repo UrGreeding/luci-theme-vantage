@@ -1037,6 +1037,49 @@ async function runSuite(driver, baseUrl) {
 		} finally { await page.close(); }
 	});
 
+	await run('an old template\'s plain table on a phone: cards with each cell\'s column title, rows added later too, nothing wider than the screen', async () => {
+		const page = await driver.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true });
+		try {
+			await page.goto(baseUrl + '/?scenario=router');
+			await waitReady(page);
+			const root = path.join(__dirname, '..', '..');
+			const shell = fs.readFileSync(path.join(root, 'luci-theme-vantage/htdocs/luci-static/resources/menu-vantage.js'), 'utf8');
+			const fn = /\nfunction markLegacyTable\(table\) \{\n[\s\S]*?\n\}\n\nfunction setupLegacyTables\(\) \{\n[\s\S]*?\n\}\n/.exec(shell);
+			assert.ok(fn, 'menu-vantage.js has markLegacyTable() and setupLegacyTables()');
+			const css = fs.readFileSync(path.join(root, 'luci-theme-vantage/htdocs/luci-static/vantage/vantage.css'), 'utf8');
+			const got = await page.evaluate(async ([ src, css ]) => {
+				const v6 = '2001:db8:3250:5f10:8c1e:2aff:fe3d:91a2';
+				document.head.innerHTML = '<style>' + css + '</style>';
+				document.body.className = 'vt-auth';
+				document.body.innerHTML = '<main id="maincontent" class="vt-main"><fieldset class="cbi-section">' +
+					'<table class="cbi-section-table" id="t"><tr class="cbi-section-table-titles"><th>Host</th><th>Address</th><th>MAC</th><th>Device</th></tr>' +
+					'<tr class="cbi-section-table-row"><td colspan="4"><em>Collecting data...</em></td></tr></table></fieldset></main>';
+				new Function(src + '\nsetupLegacyTables();')();
+				const t = document.getElementById('t');
+				const placeholder = t.rows[1].classList.contains('placeholder') && !t.rows[1].cells[0].hasAttribute('data-title');
+				/* the page redraws its rows on every poll */
+				t.deleteRow(1);
+				for (let i = 0; i < 3; i++) {
+					const tr = t.rows[0].parentNode.insertRow(-1);
+					for (const v of [ 'phone-' + i, '192.0.2.' + i + '<br>' + v6 + '<br>' + v6, '02:00:00:00:00:0' + i, 'br-lan' ]) tr.insertCell(-1).innerHTML = v;
+				}
+				await new Promise(r => setTimeout(r, 50));
+				const row = t.rows[1];
+				return {
+					table: t.classList.contains('table'),
+					head: t.rows[0].classList.contains('tr') && getComputedStyle(t.rows[0]).display,
+					placeholder,
+					row: row.classList.contains('tr') && getComputedStyle(row).display,
+					titles: Array.from(row.cells).map(c => c.getAttribute('data-title')),
+					wide: document.documentElement.scrollWidth,
+					cellsInside: Array.from(t.querySelectorAll('td')).every(c => c.getBoundingClientRect().right <= 390)
+				};
+			}, [ fn[0], css ]);
+			assert.deepEqual(got, { table: true, head: 'none', placeholder: true, row: 'flex', titles: [ 'Host', 'Address', 'MAC', 'Device' ], wide: 390, cellsInside: true });
+			assert.deepEqual(page.pageErrors, []);
+		} finally { await page.close(); }
+	});
+
 	await run('sheets on a phone: pulled down they follow the finger, a fling closes them, standing still springs back', async () => {
 		const page = await driver.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true });
 		try {

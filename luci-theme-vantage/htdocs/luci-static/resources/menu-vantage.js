@@ -1160,6 +1160,45 @@ function setupCharts() {
 	if (/^admin-status-channel_analysis/.test(page) && window.MutationObserver) setupChannelAnalysis();
 }
 
+/* Old Lua templates (Status -> Online devices of luci-app-onliner and the
+   like) draw a plain <table class="cbi-section-table"> of <tr>, <th> and
+   <td>, which the theme's table rules (.table, .tr, .td) pass by: on a
+   phone its columns ran off the screen. Such a table gets the classes a
+   view's table has and each cell its column's title as data-title, so it
+   turns into cards as every other table does; a one-cell row that spans
+   the columns ("Collecting data...") is a placeholder. Rows the page adds
+   later (it redraws them on every poll) are marked as they come. */
+function markLegacyTable(table) {
+	const rows = Array.from(table.rows);
+	const head = rows.find((r) => r.cells.length > 0 && Array.from(r.cells).every((c) => c.tagName === 'TH'));
+	const titles = head ? Array.from(head.cells).map((c) => c.textContent.replace(/\s+/g, ' ').trim()) : [];
+	if (head) {
+		head.classList.add('tr', 'cbi-section-table-titles');
+		for (const c of Array.from(head.cells)) c.classList.add('th');
+	}
+	for (const r of rows) {
+		if (r === head) continue;
+		const lone = r.cells.length === 1 && r.cells[0].colSpan > 1;
+		r.classList.add('tr');
+		r.classList.toggle('placeholder', lone);
+		Array.from(r.cells).forEach((c, i) => {
+			c.classList.add('td');
+			if (!lone && titles[i] && !c.hasAttribute('data-title')) c.setAttribute('data-title', titles[i]);
+		});
+	}
+	table.classList.add('table');
+}
+
+function setupLegacyTables() {
+	const main = document.getElementById('maincontent');
+	if (!main || document.getElementById('view')) return;
+	const tables = Array.from(main.querySelectorAll('table.cbi-section-table:not(.table)'));
+	for (const t of tables) {
+		markLegacyTable(t);
+		if (window.MutationObserver) new MutationObserver(() => markLegacyTable(t)).observe(t, { childList: true, subtree: true });
+	}
+}
+
 /* Status -> Firewall: the ruleset as a flow chart (vantage-theme.nftflow,
    loaded on that page only) */
 function setupNftFlow() {
@@ -1474,6 +1513,7 @@ return baseclass.extend({
 		setupStockEnhancers();
 		setupCharts();
 		setupNftFlow();
+		setupLegacyTables();
 		this.setupKeys();
 		this.watchAlert();
 		this.loadHost();
