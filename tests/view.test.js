@@ -5213,11 +5213,14 @@ test('a port\'s name (#196): the form a device\'s name has, with an access point
 		assert.deepEqual([ input.value, input.getAttribute('aria-label'), input.getAttribute('placeholder') ], [ 'Upstairs access point', 'Port name', 'e.g. Upstairs access point' ]);
 		assert.deepEqual(picks.map(b => b.getAttribute('data-icon')), load('vantage.names').PORT_ICONS);
 		assert.deepEqual(picks.map(b => b.getAttribute('aria-label')), [
-			'ap', 'phone', 'laptop', 'tablet', 'desktop', 'tv', 'speaker', 'printer', 'camera', 'console', 'watch', 'iot', 'router', 'device',
-			'NAS', 'Robot vacuum', 'Humidifier', '3D printer', 'Media server', 'Home Assistant', 'Refrigerator', 'Oven',
-			'Network switch', 'Rack server', 'Single-board computer', 'Satellite dish', 'Security camera', 'Video doorbell', 'Smart plug', 'Thermostat', 'Air conditioner', 'Washing machine', 'Solar panel', 'Car', 'Headphones', 'E-reader',
-			'Rice cooker', 'Air purifier', 'Electric blanket', 'Pet feeder', 'Lamp', 'Fan', 'Kettle', 'Water purifier', 'Range hood', 'Dishwasher', 'Water heater',
-			'Projector', 'Door lock', 'Aquarium', 'Curtains', 'Clothes airer', 'Toothbrush', 'Scale', 'Treadmill', 'Smart home hub', 'Sensor'
+			'phone', 'tablet', 'laptop', 'desktop', 'watch', 'Headphones', 'E-reader', 'VR headset',
+			'tv', 'TV box', 'Projector', 'speaker', 'Smart display', 'console', 'Media server',
+			'router', 'ap', 'Modem', 'Network switch', 'Smart home hub', 'NAS', 'Rack server', 'Mini PC', 'Single-board computer', 'Home Assistant', 'printer', '3D printer',
+			'Smart plug', 'Lamp', 'Curtains', 'Door lock', 'Video doorbell', 'camera', 'Security camera', 'Sensor', 'Thermostat', 'iot', 'Solar panel', 'Satellite dish',
+			'Air conditioner', 'Fan', 'Air purifier', 'Humidifier', 'Water heater', 'Electric blanket', 'Washing machine', 'Clothes airer', 'Robot vacuum',
+			'Refrigerator', 'Oven', 'Rice cooker', 'Kettle', 'Coffee machine', 'Dishwasher', 'Range hood', 'Water purifier',
+			'Toothbrush', 'Scale', 'Treadmill', 'Pet feeder', 'Aquarium', 'Car', 'E-bike', 'EV charger',
+			'device'
 		]);
 		assert.ok(picks.every(b => b.getAttribute('title') === b.getAttribute('aria-label')));
 		assert.deepEqual(picks.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.getAttribute('aria-label')), [ 'ap' ], 'the stored icon is the pressed one');
@@ -6124,7 +6127,8 @@ test('offline: a quick filter beside the others, only while a named device is in
 	assert.deepEqual(rows.map(tr => tr.getAttribute('data-mac')), [ '00:00:5e:00:53:c2', '00:00:5e:00:53:c1', '00:00:5e:00:53:01', '00:00:5e:00:53:32' ]);
 	assert.ok(rows.every(tr => tr.classList.contains('vt-row-off') && !tr.classList.contains('vt-row-gone')));
 	/* the alias's icon, or the one guessed from its name as for a connected device; dimmed like one that left */
-	assert.deepEqual(m.offline.map(c => c.icon), [ 'camera', 'speaker', 'laptop', 'device' ]);
+	/* NASAlias: a NAS's, now that NAS names one */
+	assert.deepEqual(m.offline.map(c => c.icon), [ 'camera', 'speaker', 'laptop', 'nas' ]);
 	assert.ok(rows.every(tr => tr.find('vt-av')[0].classList.contains('vt-av-gone')));
 	/* what is not known is marked, so a card leaves its line out (app.css) */
 	assert.deepEqual(rows.map(tr => tr.children.slice(1).map(td => td.classList.contains('vt-td-none'))), [ [ true, true ], [ false, true ], [ false, false ], [ false, true ] ]);

@@ -648,6 +648,10 @@ msgid "Anything on the internet can reach that network. Remove the forwarding un
 msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Appliances"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Aquarium"
 msgstr ""
 
@@ -790,6 +794,10 @@ msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Clothes airer"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Coffee machine"
 msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
@@ -1018,7 +1026,15 @@ msgid "Dropped: %s in · %s out"
 msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "E-bike"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "E-reader"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "EV charger"
 msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
@@ -1237,6 +1253,10 @@ msgstr ""
 msgid "Headphones"
 msgstr ""
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Health & travel"
+msgstr ""
+
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgctxt "vantage"
 msgid "Health checks"
@@ -1404,6 +1424,10 @@ msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
 msgid "Kind of client"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Kitchen"
 msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
@@ -1575,6 +1599,10 @@ msgctxt "vantage"
 msgid "MiB"
 msgstr ""
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Mini PC"
+msgstr ""
+
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/grid.js
 msgid "Mirrored"
 msgstr ""
@@ -1589,6 +1617,10 @@ msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Model"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Modem"
 msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/grid.js
@@ -1656,6 +1688,10 @@ msgstr ""
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Network"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Network & servers"
 msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
@@ -1982,6 +2018,10 @@ msgstr ""
 msgid "Option %s in General Settings has a value firewall4 refuses, so it loads no new rules: what is open is unknown."
 msgstr ""
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Other"
+msgstr ""
+
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
 msgid "Other access points"
 msgstr ""
@@ -2016,6 +2056,10 @@ msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Pet feeder"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Phones & computers"
 msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/fmt.js
@@ -2362,6 +2406,14 @@ msgid "Single-board computer"
 msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Smart display"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Smart home"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Smart home hub"
 msgstr ""
 
@@ -2452,6 +2504,14 @@ msgstr ""
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/fmt.js
 msgctxt "vantage"
 msgid "TB/s"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "TV & audio"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "TV box"
 msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/fmt.js
@@ -2799,6 +2859,10 @@ msgstr ""
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "VLAN %d"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "VR headset"
 msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js

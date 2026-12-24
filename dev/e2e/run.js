@@ -923,7 +923,7 @@ async function runSuite(driver, baseUrl) {
 		}
 	});
 
-	await run('device icons: the picker wraps on a phone and keeps the selected appliance across a poll', async () => {
+	await run('device icons: the picker wraps on a phone in its groups, keeps the selected appliance across a poll, and Automatic follows the typed name', async () => {
 		const page = await driver.newPage({ viewport: { width: 320, height: 800 } });
 		try {
 			await page.goto(baseUrl + '/?scenario=router');
@@ -938,11 +938,24 @@ async function runSuite(driver, baseUrl) {
 				await window.__vantageTriggerPoll();
 				await new Promise(resolve => requestAnimationFrame(resolve));
 				const row = document.querySelector('.vt-drawer .vt-icon-picks');
-				return { fits: row.clientWidth > 0 && row.scrollWidth <= row.clientWidth + 1,
+				const out = { fits: row.clientWidth > 0 && row.scrollWidth <= row.clientWidth + 1,
 					pressed: buttons().filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.title),
-					drawn: buttons().filter(b => b.getClientRects().length && b.querySelector('svg path')).length };
+					drawn: buttons().filter(b => b.getClientRects().length && b.querySelector('svg path')).length,
+					groups: Array.from(document.querySelectorAll('.vt-drawer .vt-icon-group-name')).map(e => e.textContent) };
+				/* a name being typed moves Automatic's mark; one picked keeps its own */
+				buttons().find(b => b.title === '3D printer').click();
+				const input = document.querySelector('.vt-drawer .vt-rename-input');
+				const autoOf = () => buttons().filter(b => b.classList.contains('vt-icon-auto')).map(b => b.getAttribute('data-icon'));
+				const caption = () => document.querySelector('.vt-drawer .vt-icon-name').textContent;
+				input.value = '电视盒子'; input.dispatchEvent(new Event('input', { bubbles: true }));
+				out.typed = [ autoOf(), caption() ];
+				input.value = 'Armbian'; input.dispatchEvent(new Event('input', { bubbles: true }));
+				out.typed2 = autoOf();
+				return out;
 			});
-			assert.deepEqual(result, { fits: true, pressed: [ '3D printer' ], drawn: 56 });
+			assert.deepEqual(result, { fits: true, pressed: [ '3D printer' ], drawn: 65,
+				groups: [ 'Phones & computers', 'TV & audio', 'Network & servers', 'Smart home', 'Appliances', 'Kitchen', 'Health & travel', 'Other' ],
+				typed: [ [ 'tvbox' ], 'Automatic · TV box' ], typed2: [ 'minipc' ] });
 			assert.deepEqual(page.consoleErrors, []);
 			assert.deepEqual(page.pageErrors, []);
 		} finally { await page.close(); }

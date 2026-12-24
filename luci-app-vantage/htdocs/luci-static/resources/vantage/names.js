@@ -52,14 +52,22 @@ var SOURCES = {
 };
 
 /* device icons the user can pick; also guessed from names */
-var ICONS = [ 'phone', 'laptop', 'tablet', 'desktop', 'tv', 'speaker', 'printer', 'camera', 'console', 'watch', 'iot', 'router', 'device',
-	'nas', 'vacuum', 'humidifier', 'printer3d', 'mediaserver', 'homeassistant', 'fridge', 'oven',
-	'netswitch', 'server', 'sbc', 'dish', 'cctv', 'doorbell', 'plug', 'thermostat', 'aircon', 'washer', 'solar', 'car', 'headphones', 'ereader',
-	'cooker', 'purifier', 'blanket', 'feeder', 'lamp', 'fan', 'kettle', 'waterpurifier', 'rangehood', 'dishwasher', 'waterheater',
-	'projector', 'doorlock', 'aquarium', 'curtain', 'airer', 'toothbrush', 'scale', 'treadmill', 'gateway', 'sensor' ];
+/* the icons a client may have, in the picker's groups; one list for the
+   rest (the router's own list, luci.vantage, is the same, in this order) */
+var ICON_GROUPS = [
+	[ 'computers', [ 'phone', 'tablet', 'laptop', 'desktop', 'watch', 'headphones', 'ereader', 'vr' ] ],
+	[ 'media', [ 'tv', 'tvbox', 'projector', 'speaker', 'smartdisplay', 'console', 'mediaserver' ] ],
+	[ 'network', [ 'router', 'ap', 'modem', 'netswitch', 'gateway', 'nas', 'server', 'minipc', 'sbc', 'homeassistant', 'printer', 'printer3d' ] ],
+	[ 'smarthome', [ 'plug', 'lamp', 'curtain', 'doorlock', 'doorbell', 'camera', 'cctv', 'sensor', 'thermostat', 'iot', 'solar', 'dish' ] ],
+	[ 'appliances', [ 'aircon', 'fan', 'purifier', 'humidifier', 'waterheater', 'blanket', 'washer', 'airer', 'vacuum' ] ],
+	[ 'kitchen', [ 'fridge', 'oven', 'cooker', 'kettle', 'coffee', 'dishwasher', 'rangehood', 'waterpurifier' ] ],
+	[ 'living', [ 'toothbrush', 'scale', 'treadmill', 'feeder', 'aquarium', 'car', 'ebike', 'evcharger' ] ],
+	[ 'other', [ 'device' ] ]
+];
+var ICONS = [].concat.apply([], ICON_GROUPS.map(function(g) { return g[1]; }));
 
 /* a port's: an access point's, which draws its box as a paired one's, or a station's */
-var PORT_ICONS = [ 'ap' ].concat(ICONS);
+var PORT_ICONS = ICONS;
 
 /* Mi Home (米家) and other Chinese-market appliances, ahead of the rules
    below: their default hostnames (vendor-kind-model_miioNNN), what they
@@ -67,6 +75,31 @@ var PORT_ICONS = [ 'ap' ].concat(ICONS);
    to Chinese text, so those words stand outside it. Short words that start
    other words (fan, lock, plug, light) must end there. */
 var GUESS_CN = [
+	[ /\b(?:home[-_ ]?assistant|hass(?:io)?|ha(?![a-z\d]))/i, 'homeassistant' ],
+	[ /\b(?:tv[-_ ]?box|mi[-_ ]?box|apple[-_ ]?tv|fire[-_ ]?tv|chromecast|shield)|电视盒|机顶盒|盒子|魔盒|当贝/i, 'tvbox' ],
+	[ /\b(?:mini[-_ ]?pc|nuc|armbian|n1(?![a-z\d])|j4125|n100|r[2-6]s)|小主机|迷你主机|软路由|小型服务器|小服务器/i, 'minipc' ],
+	[ /\b(?:modem|gpon|epon|on[tu](?![a-z]))|光猫/i, 'modem' ],
+	[ /\b(?:access[-_ ]?point|ap(?![a-z\d])|repeater|extender|mesh)|中继|扩展器|放大器|子路由|无线接入/i, 'ap' ],
+	[ /路由/, 'router' ],
+	[ /\b(?:nas|synology|diskstation|qnap|fnos|unraid|truenas)|群晖|威联通|飞牛|极空间|绿联云/i, 'nas' ],
+	[ /服务器/, 'server' ],
+	[ /\b(?:echo[-_ ]?show|nest[-_ ]?hub|smart[-_ ]?display)|带屏|智能屏|小度在家/i, 'smartdisplay' ],
+	[ /\b(?:vr|quest|pico|vision[-_ ]?pro)(?![a-z\d])|头显|眼镜/i, 'vr' ],
+	[ /\bcoffee|咖啡/i, 'coffee' ],
+	[ /\b(?:e[-_ ]?bike|scooter|ninebot|segway|niu(?![a-z]))|电动车|电瓶车|自行车|滑板车|九号|小牛|雅迪|爱玛/i, 'ebike' ],
+	[ /\b(?:ev[-_ ]?charger|wallbox|charg(?:er|ing)[-_ ]?(?:pile|station))|充电桩/i, 'evcharger' ],
+	[ /笔记本/, 'laptop' ],
+	[ /平板/, 'tablet' ],
+	[ /台式|电脑|主机/, 'desktop' ],
+	[ /手机/, 'phone' ],
+	[ /手表|手环/, 'watch' ],
+	[ /耳机/, 'headphones' ],
+	[ /3d[-_ ]?打印/i, 'printer3d' ],
+	[ /打印/, 'printer' ],
+	[ /游戏机/, 'console' ],
+	[ /阅读器|墨水屏/, 'ereader' ],
+	[ /交换机/, 'netswitch' ],
+	[ /汽车|车机/, 'car' ],
 	[ /\b(?:xiaomi|mi|redmi)[-_ ]?pad(?![a-z])|小米平板/i, 'tablet' ],
 	[ /\b(?:xiaomi|mi)[-_ ]?\d{1,2}(?:[-_ ]?(?:pro|ultra|lite|[st]))?(?![a-z\d])|小米手机|红米手机/i, 'phone' ],
 	[ /\b(?:vacuum|sweeper|roborock|dreame|narwal|roidmi|ecovacs|deebot|roomba)|扫地|扫拖|拖地|云鲸|追觅|科沃斯/i, 'vacuum' ],
@@ -115,14 +148,14 @@ var GUESS = [
 	[ /\b(iphone|pixel|galaxy|android|phone|redmi|oneplus|xperia|moto)/i, 'phone' ],
 	[ /\b(ipad|tablet|tab\b|kindle|fire hd)/i, 'tablet' ],
 	[ /\b(macbook|laptop|notebook|thinkpad|surface|chromebook|xps|zenbook|ideapad)/i, 'laptop' ],
-	[ /\b(imac|desktop|workstation|\bpc\b|mac mini|nuc)/i, 'desktop' ],
-	[ /\b(tv|bravia|roku|chromecast|fire ?tv|shield|apple ?tv|webos|tizen)/i, 'tv' ],
+	[ /\b(imac|desktop|workstation|\bpc\b|mac mini)/i, 'desktop' ],
+	[ /\b(tv|bravia|roku|webos|tizen)/i, 'tv' ],
 	[ /\b(echo|sonos|homepod|speaker|nest mini|google home)/i, 'speaker' ],
 	[ /\b(cam|camera|doorbell|ring|arlo|wyze|eufy)/i, 'camera' ],
 	[ /\b(playstation|ps[345]|xbox|nintendo|switch|steam ?deck)/i, 'console' ],
 	[ /\b(watch)/i, 'watch' ],
 	[ /\b(esp[-_]?\d|shelly|tasmota|sonoff|tuya|hue|plug|bulb|thermostat|sensor)/i, 'iot' ],
-	[ /\b(router|access point|\bap\b|openwrt|fritz|repeater|mesh)/i, 'router' ]
+	[ /\b(router|openwrt|fritz)/i, 'router' ]
 ];
 
 var GUESS_ALL = GUESS_CN.concat(GUESS, GUESS_CN_LAST);
@@ -135,6 +168,7 @@ return baseclass.extend({
 	QUIET_MAX: QUIET_MAX,
 	PORT_MAX: PORT_MAX,
 	SOURCES: SOURCES,
+	ICON_GROUPS: ICON_GROUPS,
 	ICONS: ICONS,
 	PORT_ICONS: PORT_ICONS,
 

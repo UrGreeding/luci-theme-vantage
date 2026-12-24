@@ -51,11 +51,14 @@ const CONFIG = 'vantage';
 const NAME_MAX = 48;
 const NAME_MAX_UNITS = NAME_MAX * 8;
 const MAX_ALIASES = 512;
-const ICONS = [ 'phone', 'laptop', 'tablet', 'desktop', 'tv', 'speaker', 'printer', 'camera', 'console', 'watch', 'iot', 'router', 'device',
-	'nas', 'vacuum', 'humidifier', 'printer3d', 'mediaserver', 'homeassistant', 'fridge', 'oven',
-	'netswitch', 'server', 'sbc', 'dish', 'cctv', 'doorbell', 'plug', 'thermostat', 'aircon', 'washer', 'solar', 'car', 'headphones', 'ereader',
-	'cooker', 'purifier', 'blanket', 'feeder', 'lamp', 'fan', 'kettle', 'waterpurifier', 'rangehood', 'dishwasher', 'waterheater',
-	'projector', 'doorlock', 'aquarium', 'curtain', 'airer', 'toothbrush', 'scale', 'treadmill', 'gateway', 'sensor' ];
+const ICONS = [ 'phone', 'tablet', 'laptop', 'desktop', 'watch', 'headphones', 'ereader', 'vr',
+	'tv', 'tvbox', 'projector', 'speaker', 'smartdisplay', 'console', 'mediaserver',
+	'router', 'ap', 'modem', 'netswitch', 'gateway', 'nas', 'server', 'minipc', 'sbc', 'homeassistant', 'printer', 'printer3d',
+	'plug', 'lamp', 'curtain', 'doorlock', 'doorbell', 'camera', 'cctv', 'sensor', 'thermostat', 'iot', 'solar', 'dish',
+	'aircon', 'fan', 'purifier', 'humidifier', 'waterheater', 'blanket', 'washer', 'airer', 'vacuum',
+	'fridge', 'oven', 'cooker', 'kettle', 'coffee', 'dishwasher', 'rangehood', 'waterpurifier',
+	'toothbrush', 'scale', 'treadmill', 'feeder', 'aquarium', 'car', 'ebike', 'evcharger',
+	'device' ];
 const THERMAL = '/sys/class/thermal';
 const MAX_ZONES = 16;
 const PSTORE = '/sys/fs/pstore';

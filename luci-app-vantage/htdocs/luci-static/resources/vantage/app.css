@@ -1896,7 +1896,9 @@ html[data-darkmode="true"] .vt-app {
 .vt-app .vt-rename .vt-rename-input:focus { outline: none; border-color: var(--vt-focus); box-shadow: var(--vt-focus-ring); }
 .vt-app .vt-icon-caption { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem; justify-content: space-between; color: var(--vt-text-2); font-weight: var(--vt-fw-semibold); font-size: var(--vt-fs-sm); }
 .vt-app .vt-icon-name { color: var(--vt-text); font-weight: var(--vt-fw-medium); overflow-wrap: anywhere; }
-.vt-app .vt-icon-picks { display: flex; flex-wrap: wrap; gap: .25rem; }
+.vt-app .vt-icon-picks { display: flex; flex-direction: column; gap: .5rem; }
+.vt-app .vt-icon-group-name { margin: 0 0 .25rem; font-size: .75rem; color: var(--vt-text-3); }
+.vt-app .vt-icon-group-picks { display: flex; flex-wrap: wrap; gap: .25rem; }
 .vt-app .vt-icon-pick {
 	display: inline-flex; align-items: center; justify-content: center; width: var(--vt-ctl); height: var(--vt-ctl); padding: 0; margin: 0;
 	border: 1px solid var(--vt-line); border-radius: var(--vt-r-ctl); background: var(--vt-surface); color: var(--vt-text-2);

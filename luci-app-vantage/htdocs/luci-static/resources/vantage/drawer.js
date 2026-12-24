@@ -565,6 +565,8 @@ var METHODS = {
 		   stored, else what the name alone would give */
 		this.nameForm({ editing: { mac: c.mac }, value: c.alias || '', icon: stored, icons: names.ICONS,
 			auto: stored ? (names.guessIcon(c.name) || 'device') : (c.icon || 'device'),
+			/* a name being typed gives its own icon: 电视盒子 a TV box's */
+			guess: function(v) { return v ? names.guessIcon(v) : null; },
 			placeholder: _('e.g. Living room TV', 'vantage'), label: _('Device name'), group: _('Device type'),
 			save: function(name, ic) { return self.saveAlias(c.mac, name, ic); } });
 	},
@@ -611,11 +613,20 @@ var METHODS = {
 			dishwasher: _('Dishwasher'), waterheater: _('Water heater'), projector: _('Projector'),
 			doorlock: _('Door lock'), aquarium: _('Aquarium'), curtain: _('Curtains'),
 			airer: _('Clothes airer'), toothbrush: _('Toothbrush'), scale: _('Scale'),
-			treadmill: _('Treadmill'), gateway: _('Smart home hub'), sensor: _('Sensor')
+			treadmill: _('Treadmill'), gateway: _('Smart home hub'), sensor: _('Sensor'),
+			tvbox: _('TV box'), minipc: _('Mini PC'), modem: _('Modem'), smartdisplay: _('Smart display'),
+			vr: _('VR headset'), coffee: _('Coffee machine'), ebike: _('E-bike'), evcharger: _('EV charger')
 		};
+		var groupLabels = {
+			computers: _('Phones & computers'), media: _('TV & audio'), network: _('Network & servers'),
+			smarthome: _('Smart home'), appliances: _('Appliances'), kitchen: _('Kitchen'),
+			living: _('Health & travel'), other: _('Other')
+		};
+		/* what Automatic gives: the stored name's, then the typed one's */
+		var autoIc = o.auto;
 		var iconName = E('span', { 'class': 'vt-icon-name' });
 		function showIcon(id) {
-			txt(iconName, id ? (labels[id] || id) : o.auto ? _('Automatic') + ' · ' + (labels[o.auto] || o.auto) : _('Automatic'));
+			txt(iconName, id ? (labels[id] || id) : autoIc ? _('Automatic') + ' · ' + (labels[autoIc] || autoIc) : _('Automatic'));
 		}
 		showIcon(chosen.icon);
 		var iconBtns = o.icons.map(function(ic) {
@@ -634,7 +645,25 @@ var METHODS = {
 				} }, [ icon(ic) ]);
 		});
 		/* no icon picked: the one Automatic gives has a dashed outline */
-		var picksBox = E('div', { 'class': 'vt-icon-picks' + (chosen.icon ? '' : ' vt-icon-picks-auto'), 'role': 'group', 'aria-label': o.group }, iconBtns);
+		/* in groups, each under its heading: what is in o.icons, in the
+		   groups' order (names.ICON_GROUPS) */
+		var byIcon = {};
+		iconBtns.forEach(function(b) { byIcon[b.getAttribute('data-icon')] = b; });
+		var sections = names.ICON_GROUPS.map(function(g) {
+			var btns = g[1].filter(function(ic) { return byIcon[ic]; }).map(function(ic) { return byIcon[ic]; });
+			return btns.length ? E('div', { 'class': 'vt-icon-group' }, [
+				E('p', { 'class': 'vt-icon-group-name' }, [ groupLabels[g[0]] || g[0] ]),
+				E('div', { 'class': 'vt-icon-group-picks' }, btns) ]) : '';
+		});
+		var picksBox = E('div', { 'class': 'vt-icon-picks' + (chosen.icon ? '' : ' vt-icon-picks-auto'), 'role': 'group', 'aria-label': o.group }, sections);
+		/* typing a name moves Automatic's mark to the icon that name gives */
+		if (o.guess) input.addEventListener('input', function() {
+			var next = o.guess(input.value.trim()) || o.auto;
+			if (next === autoIc) return;
+			autoIc = next;
+			iconBtns.forEach(function(b) { b.classList.toggle('vt-icon-auto', b.getAttribute('data-icon') === autoIc); });
+			if (!chosen.icon) showIcon(null);
+		});
 		function save() {
 			/* one save at a time: Enter does not pass the disabled button */
 			if (saveBtn.disabled) return;

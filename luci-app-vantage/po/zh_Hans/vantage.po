@@ -641,6 +641,10 @@ msgid "Anything on the internet can reach that network. Remove the forwarding un
 msgstr "互联网上的任何主机都能访问该网络。除非有意如此，请删除此转发。"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Appliances"
+msgstr "家电"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Aquarium"
 msgstr "鱼缸"
 
@@ -783,6 +787,10 @@ msgstr "关闭"
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Clothes airer"
 msgstr "晾衣架"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Coffee machine"
+msgstr "咖啡机"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
@@ -1010,8 +1018,16 @@ msgid "Dropped: %s in · %s out"
 msgstr "已丢弃：%s 入 · %s 出"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "E-bike"
+msgstr "电动车"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "E-reader"
 msgstr "电子书阅读器"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "EV charger"
+msgstr "充电桩"
 
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgid "Edit"
@@ -1229,6 +1245,10 @@ msgstr "上次握手 %s"
 msgid "Headphones"
 msgstr "耳机"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Health & travel"
+msgstr "生活出行"
+
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgctxt "vantage"
 msgid "Health checks"
@@ -1399,6 +1419,10 @@ msgid "Kind of client"
 msgstr "客户端类型"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Kitchen"
+msgstr "厨房"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Lamp"
 msgstr "台灯"
 
@@ -1565,6 +1589,10 @@ msgctxt "vantage"
 msgid "MiB"
 msgstr "MiB"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Mini PC"
+msgstr "小主机"
+
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/grid.js
 msgid "Mirrored"
 msgstr "镜像"
@@ -1580,6 +1608,10 @@ msgstr "模式"
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Model"
 msgstr "型号"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Modem"
+msgstr "光猫"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/grid.js
 msgid "Move %s down"
@@ -1647,6 +1679,10 @@ msgstr "当前未报告的已命名端口："
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Network"
 msgstr "网络"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Network & servers"
+msgstr "网络和服务器"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
 msgid "Network not known"
@@ -1971,6 +2007,10 @@ msgstr "OpenWrt 设备"
 msgid "Option %s in General Settings has a value firewall4 refuses, so it loads no new rules: what is open is unknown."
 msgstr "基本设置中的选项 %s 的值被 firewall4 拒绝，因此不会加载新规则：无法确定开放了哪些内容。"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Other"
+msgstr "其他"
+
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
 msgid "Other access points"
 msgstr "其他接入点"
@@ -2006,6 +2046,10 @@ msgstr "页面隐藏时暂停"
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Pet feeder"
 msgstr "宠物喂食器"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Phones & computers"
+msgstr "手机电脑"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/fmt.js
 msgid "PiB"
@@ -2351,6 +2395,14 @@ msgid "Single-board computer"
 msgstr "单板计算机"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Smart display"
+msgstr "带屏音箱"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Smart home"
+msgstr "智能家居"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Smart home hub"
 msgstr "智能网关"
 
@@ -2441,6 +2493,14 @@ msgstr "系统设置"
 msgctxt "vantage"
 msgid "TB/s"
 msgstr "TB/s"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "TV & audio"
+msgstr "影音娱乐"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "TV box"
+msgstr "电视盒子"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/fmt.js
 msgid "Tbit/s"
@@ -2788,6 +2848,10 @@ msgstr "运行时间"
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "VLAN %d"
 msgstr "VLAN %d"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "VR headset"
+msgstr "VR 头显"
 
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgid "Vantage %s: what's new"

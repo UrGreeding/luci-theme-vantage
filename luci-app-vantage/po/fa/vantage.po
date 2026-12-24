@@ -658,6 +658,10 @@ msgid "Anything on the internet can reach that network. Remove the forwarding un
 msgstr "هرچیزی در اینترنت می‌تواند به آن شبکه برسد. مگر آنکه خواسته باشید، این هدایت را بردارید."
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Appliances"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Aquarium"
 msgstr ""
 
@@ -800,6 +804,10 @@ msgstr "بستن"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Clothes airer"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Coffee machine"
 msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
@@ -1028,8 +1036,16 @@ msgid "Dropped: %s in · %s out"
 msgstr "دورانداخته: %s ورودی · %s خروجی"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "E-bike"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "E-reader"
 msgstr "کتاب‌خوان الکترونیکی"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "EV charger"
+msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgid "Edit"
@@ -1247,6 +1263,10 @@ msgstr "دست‌دادن %s"
 msgid "Headphones"
 msgstr "هدفون"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Health & travel"
+msgstr ""
+
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgctxt "vantage"
 msgid "Health checks"
@@ -1417,6 +1437,10 @@ msgid "Kind of client"
 msgstr "نوع کارخواه"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Kitchen"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Lamp"
 msgstr ""
 
@@ -1585,6 +1609,10 @@ msgctxt "vantage"
 msgid "MiB"
 msgstr "MiB"
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Mini PC"
+msgstr ""
+
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/grid.js
 msgid "Mirrored"
 msgstr "آینه‌ای"
@@ -1600,6 +1628,10 @@ msgstr "حالت"
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Model"
 msgstr "مدل"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Modem"
+msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/grid.js
 msgid "Move %s down"
@@ -1667,6 +1699,10 @@ msgstr "پورت‌های نام‌گذاری‌شده‌ای که هم‌اکن
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Network"
 msgstr "شبکه"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Network & servers"
+msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/clients.js
 msgid "Network not known"
@@ -1992,6 +2028,10 @@ msgstr "دستگاه OpenWrt"
 msgid "Option %s in General Settings has a value firewall4 refuses, so it loads no new rules: what is open is unknown."
 msgstr "گزینه‌ی %s در تنظیمات عمومی مقداری دارد که firewall4 ردش می‌کند، پس قاعده‌ی تازه‌ای بار نمی‌کند: میزان بازبودن دانسته نیست."
 
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Other"
+msgstr ""
+
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/hero.js
 msgid "Other access points"
 msgstr "نقاط دسترسی دیگر"
@@ -2026,6 +2066,10 @@ msgstr "هنگام پنهان بودن درایست"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Pet feeder"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Phones & computers"
 msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/fmt.js
@@ -2372,6 +2416,14 @@ msgid "Single-board computer"
 msgstr "رایانهٔ تک‌بردی"
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Smart display"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "Smart home"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "Smart home hub"
 msgstr ""
 
@@ -2463,6 +2515,14 @@ msgstr "تنظیمات سامانه"
 msgctxt "vantage"
 msgid "TB/s"
 msgstr "TB/s"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "TV & audio"
+msgstr ""
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "TV box"
+msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/fmt.js
 msgid "Tbit/s"
@@ -2810,6 +2870,10 @@ msgstr "مدت کارکرد"
 #: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
 msgid "VLAN %d"
 msgstr "VLAN %d"
+
+#: luci-app-vantage/htdocs/luci-static/resources/vantage/drawer.js
+msgid "VR headset"
+msgstr ""
 
 #: luci-app-vantage/htdocs/luci-static/resources/view/vantage/overview.js
 msgid "Vantage %s: what's new"

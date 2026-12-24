@@ -264,3 +264,29 @@ test('guessIcon: Mi Home appliances by their default hostnames, English and Chin
 	for (const [ name, icon ] of cases) assert.equal(names.guessIcon(name), icon, name);
 	for (const [ , icon ] of cases) if (icon) assert.ok(names.ICONS.includes(icon), icon);
 });
+
+test('guessIcon: TV boxes, mini PCs, modems, repeaters, servers and the rest named in Chinese', () => {
+	const cases = [
+		[ '电视盒子', 'tvbox' ], [ '小米盒子4', 'tvbox' ], [ '天猫魔盒', 'tvbox' ], [ 'Apple TV', 'tvbox' ], [ 'Mi-Box-S', 'tvbox' ],
+		[ 'Armbian小型服务器', 'minipc' ], [ 'armbian', 'minipc' ], [ 'R4S软路由', 'minipc' ], [ 'Intel-NUC', 'minipc' ],
+		[ 'HA-N1', 'homeassistant' ], [ 'N1-HomeAssistant', 'homeassistant' ], [ 'homeassistant', 'homeassistant' ],
+		[ '光猫', 'modem' ], [ '中继器', 'ap' ], [ 'mesh节点', 'ap' ], [ 'Office-AP', 'ap' ], [ '客厅路由器', 'router' ],
+		[ '群晖NAS', 'nas' ], [ 'unraid', 'nas' ], [ '备用服务器', 'server' ], [ '台式电脑', 'desktop' ], [ '笔记本电脑', 'laptop' ],
+		[ '平板电脑', 'tablet' ], [ '小米手机', 'phone' ], [ '小米手表', 'watch' ], [ '蓝牙耳机', 'headphones' ], [ '3D打印机', 'printer3d' ],
+		[ '打印机', 'printer' ], [ 'PS5游戏机', 'console' ], [ '小度在家', 'smartdisplay' ], [ 'Quest 3', 'vr' ], [ '咖啡机', 'coffee' ],
+		[ '九号电动车', 'ebike' ], [ '充电桩', 'evcharger' ],
+		/* a cat's things are not a modem's */
+		[ '猫粮喂食器', 'feeder' ], [ '猫眼门铃', 'doorbell' ], [ 'Apple-Watch', 'watch' ], [ 'Happy', null ]
+	];
+	for (const [ name, icon ] of cases) assert.equal(names.guessIcon(name), icon, name);
+});
+
+test('icon groups: every icon in exactly one group, the list is the groups in order', () => {
+	const flat = names.ICON_GROUPS.flatMap(g => g[1]);
+	assert.deepEqual(names.ICONS, flat);
+	assert.equal(new Set(flat).size, flat.length);
+	assert.equal(names.ICON_GROUPS.length, 8);
+	assert.deepEqual(names.PORT_ICONS, names.ICONS, 'a port picks from the same, access point included');
+	const paths = load('vantage.kit').ICONS;
+	for (const ic of flat) assert.ok(paths[ic], 'drawn: ' + ic);
+});
