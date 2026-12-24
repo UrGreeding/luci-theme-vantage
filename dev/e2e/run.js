@@ -1125,6 +1125,32 @@ async function runSuite(driver, baseUrl) {
 		} finally { await page.close(); }
 	});
 
+	await run('OpenClash\'s own select arrow: a select as wide as its choice keeps the words clear of the arrow', async () => {
+		const page = await driver.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true });
+		try {
+			await page.goto(baseUrl + '/?scenario=router');
+			await waitReady(page);
+			const css = fs.readFileSync(path.join(__dirname, '..', '..', 'luci-theme-vantage/htdocs/luci-static/vantage/vantage.css'), 'utf8');
+			const got = await page.evaluate(async css => {
+				/* OpenClash's own rules for it (oc-common.css 0.48): an arrow on
+				   the wrapper .75rem from the right, .75rem of padding */
+				const oc = '.oc .form-select-wrapper { position: relative; }' +
+					'.oc .form-select-wrapper::after { content: ""; position: absolute; right: 12px; top: 50%; border: 4px solid transparent; border-top-color: #888; }' +
+					'.oc .form-select { width: auto; padding: 10px 12px; background: #fff !important; }';
+				document.head.innerHTML = '<style>' + css + '</style><style>' + oc + '</style>';
+				document.body.className = 'vt-auth';
+				document.body.innerHTML = '<main id="maincontent" class="vt-main"><div class="oc"><div class="form-select-wrapper">' +
+					'<select class="form-select" id="s"><option>Config File (.yaml)</option></select></div></div></main>';
+				await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+				const sel = document.getElementById('s'), st = getComputedStyle(sel);
+				/* the arrow takes 12 px + 8 px from the right: the words end before it */
+				return { clear: parseFloat(st.paddingRight) >= 12 + 8 + 4 };
+			}, css);
+			assert.deepEqual(got, { clear: true });
+			assert.deepEqual(page.pageErrors, []);
+		} finally { await page.close(); }
+	});
+
 	await run('sheets on a phone: pulled down they follow the finger, a fling closes them, standing still springs back', async () => {
 		const page = await driver.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true });
 		try {

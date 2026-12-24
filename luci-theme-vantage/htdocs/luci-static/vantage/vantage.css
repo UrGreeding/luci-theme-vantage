@@ -1550,6 +1550,10 @@ body[data-page="admin-system-system"] .cbi-value[data-name="notes"] textarea { m
 /* a listbox (multiple, or size above 1) has no arrow, in a page or a
    modal (replaces `.vt-main select[multiple]`) */
 :is(.vt-main, .modal) select:is([multiple], [size]:not([size="1"])):not(.vt-app *) { background-image: none; padding-right: .625rem; }
+/* OpenClash draws its own arrow on the select's wrapper, .75rem from the
+   right, but leaves only .75rem of padding there: a select as wide as its
+   choice (Config Manage, Upload File Type) ran "(.yaml)" under the arrow */
+.oc .form-select-wrapper > .form-select { padding-right: 2rem; }
 /* adblock (DNS Report -> Refresh...) and banIP (Set Reporting -> Set
    Content...) give the <label> around their select the select's class:
    the label stays a label, not a second field with its own arrow */
