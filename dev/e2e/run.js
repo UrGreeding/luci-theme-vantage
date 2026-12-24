@@ -1151,6 +1151,45 @@ async function runSuite(driver, baseUrl) {
 		} finally { await page.close(); }
 	});
 
+	await run('OpenClash on a phone: its "* { padding: 0 }" leaves the buttons their inset; Authentication keeps Enable, Username, Password on one line, each named', async () => {
+		const page = await driver.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true });
+		try {
+			await page.goto(baseUrl + '/?scenario=router');
+			await waitReady(page);
+			const css = fs.readFileSync(path.join(__dirname, '..', '..', 'luci-theme-vantage/htdocs/luci-static/vantage/vantage.css'), 'utf8');
+			const got = await page.evaluate(async css => {
+				/* OpenClash's own rules for these (oc-common.css 0.48), loaded after the theme */
+				const oc = '* { margin: 0; padding: 0; }' +
+					'table.cbi-section-table > tbody > tr > td::before { content: none !important; display: none !important; }' +
+					'.oc .btn { padding: 0 16px; }';
+				document.head.innerHTML = '<style>' + css + '</style><style>' + oc + '</style>';
+				document.body.className = 'vt-auth';
+				document.body.setAttribute('data-page', 'admin-services-openclash-config-overwrite');
+				document.body.innerHTML = '<main id="maincontent" class="vt-main">' +
+					'<div class="cbi-section cbi-tblsection" id="cbi-openclash-authentication"><table class="table cbi-section-table"><tbody>' +
+					'<tr class="tr cbi-section-table-row">' +
+					'<td class="td cbi-value-field" data-title="Enable" id="en"><div class="cbi-checkbox"><input type="checkbox" checked></div></td>' +
+					'<td class="td cbi-value-field" data-title="Username" id="us"><input type="text" class="cbi-input-text"></td>' +
+					'<td class="td cbi-value-field" data-title="Password" id="pw"><input type="text" class="cbi-input-text"></td>' +
+					'<td class="td cbi-section-table-cell cbi-section-actions"><div><input class="btn cbi-button cbi-button-remove" type="submit" value="Delete"></div></td></tr>' +
+					'</tbody></table><div class="cbi-section-create"><input class="btn cbi-button cbi-button-add" type="submit" value="Add" id="add"></div></div>' +
+					'<div class="oc"><button class="btn" id="own">Upload</button></div></main>';
+				await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+				const top = id => Math.round(document.getElementById(id).getBoundingClientRect().top);
+				const pad = id => parseFloat(getComputedStyle(document.getElementById(id)).paddingLeft);
+				return {
+					addInset: pad('add') >= 8,
+					ownKept: pad('own') === 16,
+					oneLine: top('en') === top('us') && top('us') === top('pw'),
+					named: [ 'en', 'us', 'pw' ].map(id => getComputedStyle(document.getElementById(id), '::before').content),
+					wide: document.documentElement.scrollWidth
+				};
+			}, css);
+			assert.deepEqual(got, { addInset: true, ownKept: true, oneLine: true, named: [ '"Enable"', '"Username"', '"Password"' ], wide: 390 });
+			assert.deepEqual(page.pageErrors, []);
+		} finally { await page.close(); }
+	});
+
 	await run('sheets on a phone: pulled down they follow the finger, a fling closes them, standing still springs back', async () => {
 		const page = await driver.newPage({ viewport: { width: 390, height: 800 }, hasTouch: true });
 		try {

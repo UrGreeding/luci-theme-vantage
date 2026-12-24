@@ -1554,6 +1554,13 @@ body[data-page="admin-system-system"] .cbi-value[data-name="notes"] textarea { m
    right, but leaves only .75rem of padding there: a select as wide as its
    choice (Config Manage, Upload File Type) ran "(.yaml)" under the arrow */
 .oc .form-select-wrapper > .form-select { padding-right: 2rem; }
+/* OpenClash's oc-common.css ends with `* { margin: 0; padding: 0 }`, and
+   it loads after this file: on its pages the zero-specificity button rule
+   above lost its padding, the words of Add, Delete, Check and Update, Clean
+   touched the border. Its own buttons (.oc .btn, .oc.cbi-button) keep
+   theirs: this one weighs one class, and loses a tie to theirs (they load
+   later) */
+:where(body[data-page^="admin-services-openclash"]) :is(.btn, .cbi-button) { padding: 0 var(--sp-3); }
 /* adblock (DNS Report -> Refresh...) and banIP (Set Reporting -> Set
    Content...) give the <label> around their select the select's class:
    the label stays a label, not a second field with its own arrow */
@@ -4103,6 +4110,14 @@ body[data-page="admin-system-filemanager"] .sort-button { border-color: var(--li
 	body[data-page="admin-services-openclash-config-subscribe"] .table .tr > .td:has(.cbi-input-reload) { flex: 0 0 auto !important; padding-right: .5rem; }
 	body[data-page="admin-services-openclash-config-subscribe"] .table .tr > .td:has(.cbi-input-reload) + .td.cbi-section-actions { flex: 1 1 0 !important; padding-left: 0; }
 	body[data-page="admin-services-openclash-config-subscribe"] .table .tr > .td .cbi-input-reload { padding-inline: .75rem; }
+	/* OpenClash, Overwrite Settings, Set Authentication of SOCKS5/HTTP(S):
+	   Enable, Username and Password on one line, each under its name.
+	   oc-common.css hides every table cell's ::before with !important (it
+	   keeps its tables as tables; this theme makes cards of them on a
+	   phone), so the names come back by the same means */
+	#cbi-openclash-authentication .table .tr > .td[data-title]::before { content: attr(data-title) !important; display: block !important; }
+	#cbi-openclash-authentication .table .tr > .td[data-title] { flex: 1 1 0 !important; }
+	#cbi-openclash-authentication .table .tr > .td[data-title]:has(input[type="checkbox"]) { flex: 0 0 auto !important; }
 	/* a card's cell is as high as its label and value, with the inset of
 	   every other card's: the table's row height and padding above are
 	   not its (larger text ran into the next cell) */
